@@ -48,7 +48,10 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
                     height={720}
                     widths={[480, 720, 960]}
                     sizes="(max-width: 544px) calc(100vw - 40px), 496px"
-                    loading={index < 4 ? "eager" : "lazy"}
+                    priority={index === 0}
+                    loading={
+                      index === 0 ? undefined : index === 1 ? "eager" : "lazy"
+                    }
                     class="aspect-4/3 w-full object-cover"
                   />
                 </div>

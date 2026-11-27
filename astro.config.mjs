@@ -15,7 +15,7 @@ export default defineConfig({
     service: {
       entrypoint: "astro/assets/services/sharp",
       config: {
-        avif: { quality: 55, effort: 5 },
+        avif: { quality: 48, effort: 6 },
         webp: { quality: 75, effort: 6 },
         jpeg: { quality: 78, mozjpeg: true, progressive: true },
       },
