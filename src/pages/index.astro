@@ -1,4 +1,5 @@
 ---
+import { Picture } from "astro:assets";
 import { cn } from "@/lib/utils";
 import gardenHouseImg from "../assets/images/garden-house.jpg";
 import heroLandscapeImg from "../assets/images/hero-coach-house-landscape.jpg";
@@ -19,10 +20,8 @@ import Layout from "../layouts/Layout.astro";
     <ProgressiveImage
       src={heroLandscapeImg}
       portraitSrc={heroPortraitImg}
-      jxl="/images/progressive/hero-landscape.jxl"
-      portraitJxl="/images/progressive/hero-portrait.jxl"
       alt="The historic sandstone Coach House at Valleyfield with open timber doors, fire pits in the gravel courtyard, and climbing roses."
-      widths={[800, 1400, 2200]}
+      widths={[640, 1024, 1440, 1920]}
       sizes="100vw"
       priority
       class="block w-full bg-muted"
@@ -55,12 +54,14 @@ import Layout from "../layouts/Layout.astro";
           land, which they ran as an inn.
         </p>
 
-        <ProgressiveImage
+        <Picture
           src={gardenHouseImg}
-          jxl="/images/progressive/garden-house.jxl"
           alt="The historic sandstone outbuilding and hop kiln at Valleyfield framed by tall established trees and green lawn."
-          widths={[640, 1024, 1536]}
-          sizes="(max-width: 640px) 92vw, 768px"
+          formats={["avif", "webp"]}
+          fallbackFormat="jpeg"
+          width={768}
+          widths={[480, 768, 1200, 1536]}
+          sizes="(max-width: 835px) 92vw, 768px"
         />
 
         <p>

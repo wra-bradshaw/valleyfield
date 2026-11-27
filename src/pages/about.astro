@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import houseImg from "../assets/images/about-house-through-shrubbery.jpg";
 import Container from "../components/Container.astro";
 import Prose from "../components/Prose.astro";
@@ -14,12 +14,16 @@ import Layout from "../layouts/Layout.astro";
 >
   <Container size="editorial">
     <Prose>
-      <Image
+      <Picture
         src={houseImg}
         alt="Valleyfield house seen through the garden shrubbery"
-        widths={[800, 1400]}
-        sizes="(max-width: 640px) 92vw, 768px"
-        class="!mt-0"
+        formats={["avif", "webp"]}
+        fallbackFormat="jpeg"
+        width={768}
+        widths={[480, 768, 1200]}
+        sizes="(max-width: 835px) 92vw, 768px"
+        priority
+        pictureAttributes={{ class: "!mt-0" }}
       />
 
       <h1>About <ValleyfieldName /></h1>

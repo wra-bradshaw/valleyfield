@@ -3,17 +3,15 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 /**
- * ProgressiveImage — combines progressive JPEG XL (when provided) with
- * Astro's built-in `astro:assets` image compression (`avif`, `webp`, `jpeg`)
- * across responsive widths. Supports optional portrait art direction.
+ * ProgressiveImage — responsive `<picture>` built on `astro:assets` (`avif`,
+ * `webp`, `jpeg`) with optional portrait art direction.
  */
 interface Props {
   src: ImageMetadata;
   portraitSrc?: ImageMetadata;
-  jxl?: string;
-  portraitJxl?: string;
   alt: string;
   widths?: number[];
+  portraitWidths?: number[];
   sizes?: string;
   class?: string;
   imgClass?: string;
@@ -23,10 +21,9 @@ interface Props {
 const {
   src,
   portraitSrc,
-  jxl,
-  portraitJxl,
   alt,
-  widths = [640, 1024, 1600, 2200],
+  widths = [640, 1024, 1440, 1920],
+  portraitWidths = [480, 768, 1080],
   sizes = "100vw",
   class: className,
   imgClass,
@@ -34,35 +31,42 @@ const {
 } = Astro.props;
 
 const portraitMedia = "(max-width: 640px) and (orientation: portrait)";
-const portraitWidths = [480, 768, 1080];
+const fallbackWidth = Math.min(
+  widths[Math.min(1, widths.length - 1)] ?? src.width,
+  src.width,
+);
+const portraitFallbackWidth = portraitSrc
+  ? Math.min(
+      portraitWidths[Math.min(1, portraitWidths.length - 1)] ??
+        portraitSrc.width,
+      portraitSrc.width,
+    )
+  : undefined;
 
 const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
-  getImage({ src, widths, format: "avif", quality: "mid" }),
-  getImage({ src, widths, format: "webp", quality: "mid" }),
-  getImage({ src, widths, format: "jpeg", quality: "mid" }),
+  getImage({ src, width: fallbackWidth, widths, format: "avif" }),
+  getImage({ src, width: fallbackWidth, widths, format: "webp" }),
+  getImage({ src, width: fallbackWidth, widths, format: "jpeg" }),
   portraitSrc
     ? getImage({
         src: portraitSrc,
+        width: portraitFallbackWidth,
         widths: portraitWidths,
         format: "avif",
-        quality: "mid",
       })
     : undefined,
   portraitSrc
     ? getImage({
         src: portraitSrc,
+        width: portraitFallbackWidth,
         widths: portraitWidths,
         format: "webp",
-        quality: "mid",
       })
     : undefined,
 ]);
 ---
 
 <picture class={className}>
-  {portraitJxl && (
-    <source type="image/jxl" media={portraitMedia} srcset={portraitJxl} />
-  )}
   {portraitAvif && (
     <source
       type="image/avif"
@@ -79,7 +83,6 @@ const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
       sizes="100vw"
     />
   )}
-  {jxl && <source type="image/jxl" srcset={jxl} />}
   <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes}>
   <source type="image/webp" srcset={webp.srcSet.attribute} sizes={sizes}>
   <img

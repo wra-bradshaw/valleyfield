@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import img01 from "../assets/images/gallery/01.jpg";
 import img02 from "../assets/images/gallery/02.jpg";
 import img03 from "../assets/images/gallery/03.jpg";
@@ -87,13 +87,16 @@ const galleryItems: GalleryItem[] = [
 
         {galleryItems.map((item, index) => (
           <figure class="m-0 flex flex-col gap-2">
-            <Image
+            <Picture
               src={item.src}
               alt={item.alt}
-              widths={[800, 1400]}
-              sizes="(max-width: 640px) 92vw, 768px"
-              loading={index === 0 ? "eager" : "lazy"}
-              class="!my-0"
+              formats={["avif", "webp"]}
+              fallbackFormat="jpeg"
+              width={768}
+              widths={[480, 768, 1200, 1536]}
+              sizes="(max-width: 835px) 92vw, 768px"
+              priority={index === 0}
+              pictureAttributes={{ class: "!my-0" }}
             />
             {item.creditName && item.creditUrl && (
               <figcaption class="m-0 text-center text-sm text-muted-foreground">

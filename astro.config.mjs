@@ -3,12 +3,23 @@
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
+import { rehypeResponsiveImages } from "./src/lib/rehype-responsive-images";
 import { rehypeValleyfieldStar } from "./src/lib/rehype-valleyfield-star";
 
 export default defineConfig({
   integrations: [react()],
+  image: {
+    service: {
+      entrypoint: "astro/assets/services/sharp",
+      config: {
+        avif: { quality: 55, effort: 5 },
+        webp: { quality: 75, effort: 6 },
+        jpeg: { quality: 78, mozjpeg: true, progressive: true },
+      },
+    },
+  },
   markdown: {
-    rehypePlugins: [rehypeValleyfieldStar],
+    rehypePlugins: [rehypeValleyfieldStar, rehypeResponsiveImages],
   },
   vite: {
     plugins: [tailwindcss()],

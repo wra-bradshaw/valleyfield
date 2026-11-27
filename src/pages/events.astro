@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { cn } from "@/lib/utils";
 import downstairsImg from "../assets/images/events-coach-house-downstairs.jpg";
 import upstairsImg from "../assets/images/events-coach-house-upstairs.jpg";
@@ -18,19 +18,26 @@ import Layout from "../layouts/Layout.astro";
   <Container size="editorial">
     <div class="flex flex-col gap-8">
       <Prose>
-        <Image
+        <Picture
           src={downstairsImg}
           alt="Downstairs Coach House with table setup"
-          widths={[800, 1400]}
-          sizes="(max-width: 640px) 92vw, 768px"
-          class="!mt-0"
+          formats={["avif", "webp"]}
+          fallbackFormat="jpeg"
+          width={768}
+          widths={[480, 768, 1000]}
+          sizes="(max-width: 835px) 92vw, 768px"
+          priority
+          pictureAttributes={{ class: "!mt-0" }}
         />
 
-        <Image
+        <Picture
           src={upstairsImg}
           alt="Upstairs annex to Coach House"
-          widths={[800, 1400]}
-          sizes="(max-width: 640px) 92vw, 768px"
+          formats={["avif", "webp"]}
+          fallbackFormat="jpeg"
+          width={768}
+          widths={[480, 768, 999]}
+          sizes="(max-width: 835px) 92vw, 768px"
         />
 
         <h1>Events</h1>
