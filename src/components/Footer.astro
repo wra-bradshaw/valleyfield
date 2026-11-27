@@ -1,0 +1,30 @@
+---
+import Container from "./Container.astro";
+import ValleyfieldName from "./ValleyfieldName.astro";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="pt-6 pb-16">
+  <Container size="editorial">
+    <div
+      class="flex flex-col items-center gap-3 text-center text-sm leading-relaxed text-muted-foreground"
+    >
+      <p>
+        <ValleyfieldName /><br>
+        120 Hamilton Road, New Norfolk, Tasmania, Australia 7140
+      </p>
+      <p>
+        Visits by{" "}
+        <a
+          href="/contact"
+          class="text-primary underline decoration-primary/50 underline-offset-4 outline-none motion-safe:transition-colors hover:text-primary-hover hover:decoration-primary-hover focus-ring"
+        >
+          appointment
+        </a>{" "}
+        only.
+      </p>
+      <p>&copy; {year} <ValleyfieldName /></p>
+    </div>
+  </Container>
+</footer>

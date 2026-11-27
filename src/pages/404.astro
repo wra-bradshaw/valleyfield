@@ -1,0 +1,31 @@
+---
+import { cn } from "@/lib/utils";
+import Container from "../components/Container.astro";
+import Prose from "../components/Prose.astro";
+import { buttonVariants } from "../components/ui/button";
+import ValleyfieldName from "../components/ValleyfieldName.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Page not found — Valleyfield"
+  description="The page you requested could not be found."
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "Page not found" }]}
+  noIndex
+>
+  <Container size="editorial">
+    <div class="flex flex-col gap-6">
+      <Prose>
+        <h1>Page not found</h1>
+        <p>
+          The page you are looking for does not exist at <ValleyfieldName />.
+        </p>
+      </Prose>
+      <div>
+        <a href="/" class={cn(buttonVariants({ variant: "outline" }))}>
+          Return home
+        </a>
+      </div>
+    </div>
+  </Container>
+</Layout>

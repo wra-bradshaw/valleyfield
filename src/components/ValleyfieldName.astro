@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class={className}
+  >Valleyfield<span aria-hidden="true" class="font-star not-italic"
+    >&#x202f;✴</span
+  ></span
+>
