@@ -1,9 +1,10 @@
 .direnv
 result
-.terraform
-cdk.out
-artifact
-goCdkBinary
+
+# astro/wrangler
+.astro/
+.wrangler/
+.pnpm-store/
 # Based on https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore
 
 # Logs
@@ -179,3 +180,7 @@ dist
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
