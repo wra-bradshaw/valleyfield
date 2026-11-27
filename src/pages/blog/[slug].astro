@@ -1,0 +1,65 @@
+---
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Container from "../../components/Container.astro";
+import Prose from "../../components/Prose.astro";
+import Layout from "../../layouts/Layout.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const dateFormatter = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+---
+
+<Layout
+  title={`${post.data.title} — Valleyfield`}
+  description={post.data.description ??
+    `${post.data.title} — from the Valleyfield blog.`}
+  breadcrumbs={[
+    { label: "Home", href: "/" },
+    { label: "Blog", href: "/blog" },
+    { label: post.data.title },
+  ]}
+>
+  <Container size="editorial">
+    <article class="flex flex-col gap-6">
+      <header class="flex flex-col gap-2">
+        <h1
+          class="font-heading text-2xl leading-tight font-normal tracking-tight text-foreground sm:text-3xl"
+        >
+          {post.data.title}
+        </h1>
+        <time
+          datetime={post.data.pubDate.toISOString()}
+          class="text-sm text-muted-foreground"
+        >
+          {dateFormatter.format(post.data.pubDate)}
+        </time>
+      </header>
+
+      <Prose>
+        {post.data.coverImage && (
+          <Image
+            src={post.data.coverImage}
+            alt={post.data.coverAlt ?? post.data.title}
+            widths={[800, 1400]}
+            sizes="(max-width: 640px) 92vw, 768px"
+          />
+        )}
+        <Content />
+      </Prose>
+    </article>
+  </Container>
+</Layout>
