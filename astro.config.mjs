@@ -49,7 +49,7 @@ export default defineConfig({
             weight: "200 900",
             style: "normal",
             unicodeRange: ["U+E000-E0FF", "U+2734"],
-            display: "block",
+            display: "swap",
           },
         ],
       },

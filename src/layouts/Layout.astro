@@ -42,8 +42,8 @@ const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
     <meta name="theme-color" content="#f5faf5">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-    <Font cssVariable="--font-source-serif" preload />
-    <Font cssVariable="--font-valleyfield-star" />
+    <Font cssVariable="--font-source-serif" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-valleyfield-star" preload />
     <slot name="head" />
   </head>
 
