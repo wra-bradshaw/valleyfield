@@ -1,0 +1,24 @@
+---
+import { cn } from "@/lib/utils";
+
+interface Props {
+  size?: "editorial" | "narrow" | "default" | "wide";
+  class?: string;
+}
+
+const { size = "default", class: className } = Astro.props;
+
+const maxWidths = {
+  editorial: "max-w-[34rem]",
+  narrow: "max-w-3xl",
+  default: "max-w-6xl",
+  wide: "max-w-7xl",
+};
+---
+
+<div
+  data-spacing-role="page-inline"
+  class={cn("mx-auto w-full px-5 sm:px-6 lg:px-8", maxWidths[size], className)}
+>
+  <slot />
+</div>
