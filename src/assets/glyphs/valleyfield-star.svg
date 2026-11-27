@@ -1,0 +1,19 @@
+<svg
+  width="350"
+  height="350"
+  viewBox="0 0 350 350"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>
+    Valleyfield star — source of truth (stroked; the font generator expands
+    these at three weights)
+  </title>
+  <g stroke="black" stroke-width="15">
+    <path d="M175 21.88L328.12 175L175 328.12L21.88 175L175 21.88Z" />
+    <path d="M66.70 66.70H283.30V283.30H66.70V66.70Z" />
+    <path
+      d="M128.33 221.67L98.44 207.81L105 175L98.44 142.19L128.33 128.33L142.19 98.44L175 105L207.81 98.44L221.67 128.33L251.56 142.19L245 175L251.56 207.81L221.67 221.67L207.81 251.56L175 245L142.19 251.56Z"
+    />
+  </g>
+</svg>

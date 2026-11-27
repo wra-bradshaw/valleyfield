@@ -1,0 +1,34 @@
+---
+/**
+ * ValleyfieldStar — the valleyfield star glyph, set in the companion
+ * "Valleyfield Star" face (U+2734, with a U+E001 PUA alias) so it inherits
+ * Source Serif 4's metrics and sits inline without shifting the line box.
+ *
+ * `.font-star` inherits weight (variable 200–900, tracks surrounding
+ * text) and pins style normal (upright only — never slanted).
+ *
+ * Always decorative by default (`aria-hidden`). Pass `label` for the rare
+ * case where the star carries meaning on its own.
+ */
+interface Props {
+  class?: string;
+  label?: string;
+}
+
+const { class: className = "", label } = Astro.props;
+const char = "✴";
+---
+
+{label ? (
+  <span
+    role="img"
+    aria-label={label}
+    class:list={["font-star not-italic", className]}
+  >
+    {char}
+  </span>
+) : (
+  <span aria-hidden="true" class:list={["font-star not-italic", className]}>
+    {char}
+  </span>
+)}
