@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import img01 from "../assets/images/gallery/01.jpg";
+import img02 from "../assets/images/gallery/02.jpg";
+import img03 from "../assets/images/gallery/03.jpg";
+import img04 from "../assets/images/gallery/04.jpg";
+import img05 from "../assets/images/gallery/05.jpg";
+import img06 from "../assets/images/gallery/06.jpg";
+import img07 from "../assets/images/gallery/07.jpg";
+import img08 from "../assets/images/gallery/08.jpg";
+import img09 from "../assets/images/gallery/09.jpg";
+import Container from "../components/Container.astro";
+import Prose from "../components/Prose.astro";
+import ValleyfieldName from "../components/ValleyfieldName.astro";
+import Layout from "../layouts/Layout.astro";
+
+interface GalleryItem {
+  src: ImageMetadata;
+  alt: string;
+  creditName?: string;
+  creditUrl?: string;
+}
+
+const galleryItems: GalleryItem[] = [
+  {
+    src: img05,
+    alt: "Garden arch looking towards the Derwent River at Valleyfield",
+  },
+  {
+    src: img03,
+    alt: "Coach House reception setup at Valleyfield",
+    creditName: "Tanya Challice",
+    creditUrl: "http://tanyachallice.com.au/",
+  },
+  {
+    src: img01,
+    alt: "The historic sandstone building and brick hop kiln beside the garden at Valleyfield",
+  },
+  {
+    src: img02,
+    alt: "Wedding styling and floral arrangement at Valleyfield",
+    creditName: "Tanya Challice",
+    creditUrl: "http://tanyachallice.com.au/",
+  },
+  {
+    src: img04,
+    alt: "The historic Valleyfield house seen across the front lawn",
+  },
+  {
+    src: img06,
+    alt: "Derwent River view beside a meadow of poppies at Valleyfield",
+  },
+  {
+    src: img07,
+    alt: "Wedding celebration in the gardens at Valleyfield",
+    creditName: "Cassie Sullivan",
+    creditUrl: "http://www.cassiesullivanweddings.com/",
+  },
+  {
+    src: img08,
+    alt: "Wedding portrait at Valleyfield",
+    creditName: "Cassie Sullivan",
+    creditUrl: "http://www.cassiesullivanweddings.com/",
+  },
+  {
+    src: img09,
+    alt: "Wedding ceremony and grounds at Valleyfield",
+    creditName: "Cassie Sullivan",
+    creditUrl: "http://www.cassiesullivanweddings.com/",
+  },
+];
+---
+
+<Layout
+  title="Gallery — Valleyfield"
+  description="Photographs of the historic house, Coach House, gardens, and weddings at Valleyfield in New Norfolk, Tasmania."
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
+>
+  <Container size="editorial">
+    <div class="flex flex-col gap-8">
+      <Prose>
+        <h1>Gallery</h1>
+        <p>
+          Photographs of {" "}
+          <ValleyfieldName />.
+        </p>
+
+        {galleryItems.map((item, index) => (
+          <figure class="m-0 flex flex-col gap-2">
+            <Image
+              src={item.src}
+              alt={item.alt}
+              widths={[800, 1400]}
+              sizes="(max-width: 640px) 92vw, 768px"
+              loading={index === 0 ? "eager" : "lazy"}
+              class="!my-0"
+            />
+            {item.creditName && item.creditUrl && (
+              <figcaption class="m-0 text-center text-sm text-muted-foreground">
+                Photo by{" "}
+                <a
+                  href={item.creditUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.creditName}
+                </a>
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </Prose>
+    </div>
+  </Container>
+</Layout>

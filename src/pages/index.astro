@@ -1,0 +1,89 @@
+---
+import { cn } from "@/lib/utils";
+import gardenHouseImg from "../assets/images/garden-house.jpg";
+import heroLandscapeImg from "../assets/images/hero-coach-house-landscape.jpg";
+import heroPortraitImg from "../assets/images/hero-coach-house-portrait.jpg";
+import Container from "../components/Container.astro";
+import ProgressiveImage from "../components/ProgressiveImage.astro";
+import Prose from "../components/Prose.astro";
+import { buttonVariants } from "../components/ui/button";
+import ValleyfieldName from "../components/ValleyfieldName.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Valleyfield — New Norfolk, Tasmania"
+  description="Valleyfield is a privately owned National Trust property and historic coach house event venue beside the Derwent River in New Norfolk, Tasmania."
+>
+  <section slot="hero" aria-label="Valleyfield Coach House courtyard">
+    <ProgressiveImage
+      src={heroLandscapeImg}
+      portraitSrc={heroPortraitImg}
+      jxl="/images/progressive/hero-landscape.jxl"
+      portraitJxl="/images/progressive/hero-portrait.jxl"
+      alt="The historic sandstone Coach House at Valleyfield with open timber doors, fire pits in the gravel courtyard, and climbing roses."
+      widths={[800, 1400, 2200]}
+      sizes="100vw"
+      priority
+      class="block w-full bg-muted"
+      imgClass="block h-[78svh] w-full object-cover object-center sm:h-[calc(100svh-3.75rem)] sm:object-[50%_20%]"
+    />
+  </section>
+
+  <Container size="editorial">
+    <div class="flex flex-col gap-8">
+      <Prose>
+        <h1 id="welcome" class="scroll-mt-14">
+          Welcome to <ValleyfieldName />
+        </h1>
+
+        <p>
+          <ValleyfieldName /> is located in New Norfolk, Tasmania — about a 40
+          minute drive from Hobart.
+        </p>
+
+        <p>
+          <ValleyfieldName /> is a privately owned property, listed with the
+          National Trust. The house is one of the oldest continuously lived in
+          homes in Australia.
+        </p>
+
+        <p>
+          The land, beside the Derwent river in New Norfolk, Tasmania, was
+          granted to two ex-convicts, William and Mary Abel, by Governor Lachlan
+          Macquarie on 20 September 1813. William and Mary built a house on the
+          land, which they ran as an inn.
+        </p>
+
+        <ProgressiveImage
+          src={gardenHouseImg}
+          jxl="/images/progressive/garden-house.jxl"
+          alt="The historic sandstone outbuilding and hop kiln at Valleyfield framed by tall established trees and green lawn."
+          widths={[640, 1024, 1536]}
+          sizes="(max-width: 640px) 92vw, 768px"
+        />
+
+        <p>
+          One of the out-buildings on the property, a coach house, can be booked
+          for events. Event bookings include access to the garden. The garden
+          runs down to the river and contains established trees, roses, espalier
+          fruit trees and an orchard.
+        </p>
+
+        <p>
+          Visits to view the property for potential events are by appointment
+          only.
+        </p>
+      </Prose>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/events" class={cn(buttonVariants({ variant: "default" }))}>
+          Learn about having an event at <ValleyfieldName />
+        </a>
+        <a href="/about" class={cn(buttonVariants({ variant: "outline" }))}>
+          Learn more about our history
+        </a>
+      </div>
+    </div>
+  </Container>
+</Layout>
