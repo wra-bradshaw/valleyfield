@@ -40,8 +40,6 @@ for (const video of document.querySelectorAll<HTMLVideoElement>(
       video.pause();
       return;
     }
-    video.defaultPlaybackRate = 0.2;
-    video.playbackRate = 0.2;
     video.play().catch(() => {});
   };
 
