@@ -1,9 +1,16 @@
 ---
+import { getImage } from "astro:assets";
+import dayNightPoster from "../assets/images/day-night-poster.avif";
+
 interface Props {
   class?: string;
+  poster?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, poster: posterProp } = Astro.props;
+const poster =
+  posterProp ??
+  (await getImage({ src: dayNightPoster, width: 960, format: "avif" })).src;
 ---
 
 <video
@@ -12,8 +19,8 @@ const { class: className } = Astro.props;
   loop
   playsinline
   webkit-playsinline
-  preload="metadata"
-  poster="/video/day-night-poster.avif"
+  preload="none"
+  poster={poster}
   width="1440"
   height="1080"
   aria-label="Slow day-to-night time-lapse of the historic Valleyfield hop kiln and sandstone Coach House"
@@ -43,7 +50,15 @@ for (const video of document.querySelectorAll<HTMLVideoElement>(
     video.play().catch(() => {});
   };
 
-  sync();
-  reducedMotion.addEventListener("change", sync);
+  const start = () => {
+    sync();
+    reducedMotion.addEventListener("change", sync);
+  };
+
+  if (document.readyState === "complete") {
+    start();
+  } else {
+    window.addEventListener("load", start, { once: true });
+  }
 }
 </script>

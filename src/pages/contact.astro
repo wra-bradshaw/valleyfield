@@ -1,4 +1,6 @@
 ---
+import { getImage } from "astro:assets";
+import dayNightPoster from "../assets/images/day-night-poster.avif";
 import ContactForm from "../components/ContactForm.tsx";
 import Container from "../components/Container.astro";
 import DayNightVideo from "../components/DayNightVideo.astro";
@@ -9,6 +11,12 @@ import Layout from "../layouts/Layout.astro";
 const turnstileSiteKey =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ??
   (import.meta.env.DEV ? "1x00000000000000000000AA" : "");
+
+const poster = await getImage({
+  src: dayNightPoster,
+  width: 960,
+  format: "avif",
+});
 ---
 
 <Layout
@@ -16,6 +24,14 @@ const turnstileSiteKey =
   description="Get in touch about hosting a wedding or catered event at Valleyfield in New Norfolk, Tasmania."
   breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href={poster.src}
+    type="image/avif"
+    fetchpriority="high"
+  >
   {turnstileSiteKey && (
     <script
       slot="head"
@@ -27,7 +43,7 @@ const turnstileSiteKey =
 
   <Container size="editorial">
     <div class="flex flex-col gap-8">
-      <DayNightVideo />
+      <DayNightVideo poster={poster.src} />
 
       <Prose>
         <h1>Get in touch about an event</h1>
@@ -37,7 +53,7 @@ const turnstileSiteKey =
         </p>
       </Prose>
 
-      <ContactForm client:load turnstileSiteKey={turnstileSiteKey} />
+      <ContactForm client:idle turnstileSiteKey={turnstileSiteKey} />
     </div>
   </Container>
 </Layout>
