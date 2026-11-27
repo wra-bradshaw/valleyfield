@@ -25,6 +25,7 @@ interface Env {
   EMAIL: SendEmailBinding;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 interface ContactPayload {
@@ -33,6 +34,12 @@ interface ContactPayload {
   details?: unknown;
   guests?: unknown;
   website?: unknown;
+  turnstileToken?: unknown;
+}
+
+interface TurnstileVerifyResponse {
+  success: boolean;
+  "error-codes"?: string[];
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -69,6 +76,62 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     payload.website.trim().length > 0
   ) {
     return json({ ok: true });
+  }
+
+  const turnstileToken =
+    typeof payload.turnstileToken === "string"
+      ? payload.turnstileToken.trim()
+      : "";
+
+  if (!env.TURNSTILE_SECRET_KEY) {
+    console.error("TURNSTILE_SECRET_KEY is not configured.");
+    return json(
+      {
+        error:
+          "Verification service is not configured. Please try again later.",
+      },
+      500,
+    );
+  }
+
+  if (!turnstileToken) {
+    return json(
+      { error: "Please complete the verification check and try again." },
+      400,
+    );
+  }
+
+  const verifyBody = new URLSearchParams({
+    secret: env.TURNSTILE_SECRET_KEY,
+    response: turnstileToken,
+  });
+  const remoteIp = request.headers.get("CF-Connecting-IP");
+  if (remoteIp) {
+    verifyBody.set("remoteip", remoteIp);
+  }
+
+  let verifyResult: TurnstileVerifyResponse;
+  try {
+    const verifyRes = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: verifyBody,
+      },
+    );
+    verifyResult = (await verifyRes.json()) as TurnstileVerifyResponse;
+  } catch (error) {
+    console.error("Turnstile verification request failed:", error);
+    return json({ error: "Verification check failed. Please try again." }, 502);
+  }
+
+  if (!verifyResult.success) {
+    console.warn(
+      "Turnstile verification rejected:",
+      verifyResult["error-codes"],
+    );
+    return json({ error: "Verification check failed. Please try again." }, 400);
   }
 
   const name = typeof payload.name === "string" ? payload.name.trim() : "";

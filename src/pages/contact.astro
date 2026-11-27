@@ -5,6 +5,10 @@ import DayNightVideo from "../components/DayNightVideo.astro";
 import Prose from "../components/Prose.astro";
 import ValleyfieldName from "../components/ValleyfieldName.astro";
 import Layout from "../layouts/Layout.astro";
+
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ??
+  (import.meta.env.DEV ? "1x00000000000000000000AA" : "");
 ---
 
 <Layout
@@ -12,6 +16,15 @@ import Layout from "../layouts/Layout.astro";
   description="Get in touch about hosting a wedding or catered event at Valleyfield in New Norfolk, Tasmania."
   breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
 >
+  {turnstileSiteKey && (
+    <script
+      slot="head"
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    />
+  )}
+
   <Container size="editorial">
     <div class="flex flex-col gap-8">
       <DayNightVideo />
@@ -24,7 +37,7 @@ import Layout from "../layouts/Layout.astro";
         </p>
       </Prose>
 
-      <ContactForm client:load />
+      <ContactForm client:load turnstileSiteKey={turnstileSiteKey} />
     </div>
   </Container>
 </Layout>

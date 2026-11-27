@@ -24,7 +24,21 @@ interface FormErrors {
   details?: string;
 }
 
-export default function ContactForm() {
+interface ContactFormProps {
+  turnstileSiteKey?: string;
+}
+
+declare global {
+  interface Window {
+    turnstile?: {
+      reset: () => void;
+    };
+  }
+}
+
+export default function ContactForm({
+  turnstileSiteKey = "",
+}: ContactFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
@@ -57,6 +71,16 @@ export default function ContactForm() {
       return;
     }
 
+    const formData = new FormData(event.currentTarget);
+    const turnstileToken = String(
+      formData.get("cf-turnstile-response") ?? "",
+    ).trim();
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitError("Please complete the verification check and try again.");
+      return;
+    }
+
     setErrors({});
     setSubmitError(null);
     setSubmitting(true);
@@ -71,6 +95,7 @@ export default function ContactForm() {
           details: details.trim(),
           guests,
           website,
+          turnstileToken,
         }),
       });
 
@@ -79,6 +104,7 @@ export default function ContactForm() {
       };
 
       if (!response.ok) {
+        window.turnstile?.reset();
         setSubmitError(
           data.error ??
             "Something went wrong while sending your enquiry. Please try again.",
@@ -88,6 +114,7 @@ export default function ContactForm() {
 
       setSubmitted(true);
     } catch {
+      window.turnstile?.reset();
       setSubmitError(
         "Unable to reach the server right now. Please try again in a moment.",
       );
@@ -234,6 +261,15 @@ export default function ContactForm() {
           </div>
         </Field>
       </FieldGroup>
+
+      {turnstileSiteKey && (
+        <div
+          className="cf-turnstile"
+          data-sitekey={turnstileSiteKey}
+          data-theme="light"
+          data-appearance="interaction-only"
+        />
+      )}
 
       <div>
         <Button type="submit" size="lg" disabled={submitting}>
