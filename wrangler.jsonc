@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "valleyfield",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "CONTACT_TO_EMAIL": "will.bradshaw50@gmail.com",
+    "CONTACT_FROM_EMAIL": "enquiries@valleyfieldnewnorfolk.com.au"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ]
+  // Once the bradshaw.page zone is on Cloudflare, serve the site at
+  // valleyfield.bradshaw.page by adding:
+  // "routes": [{ "pattern": "valleyfield.bradshaw.page", "custom_domain": true }],
+}
