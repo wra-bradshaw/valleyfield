@@ -1,7 +1,20 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
+
+@source not "../components/design-system";
+@source not "../components/design-system-showcase.tsx";
+@source not "../components/ui";
+@source "../components/ui/alert.tsx";
+@source "../components/ui/breadcrumb.tsx";
+@source "../components/ui/button.tsx";
+@source "../components/ui/field.tsx";
+@source "../components/ui/input.tsx";
+@source "../components/ui/label.tsx";
+@source "../components/ui/separator.tsx";
+@source "../components/ui/slider.tsx";
+@source "../components/ui/spinner.tsx";
+@source "../components/ui/textarea.tsx";
 
 /* One focus treatment for the whole system. The visible ring is a solid
    outline so it composes with elevation shadows, clears 3:1, and survives

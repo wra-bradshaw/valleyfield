@@ -8,6 +8,9 @@ import { rehypeValleyfieldStar } from "./src/lib/rehype-valleyfield-star";
 
 export default defineConfig({
   integrations: [react()],
+  build: {
+    inlineStylesheets: "always",
+  },
   image: {
     service: {
       entrypoint: "astro/assets/services/sharp",

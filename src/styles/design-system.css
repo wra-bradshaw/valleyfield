@@ -1,0 +1,8 @@
+@import "tailwindcss/utilities" source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@reference "./index.css";
+
+@source "../components/design-system";
+@source "../components/design-system-showcase.tsx";
+@source "../components/ui";
