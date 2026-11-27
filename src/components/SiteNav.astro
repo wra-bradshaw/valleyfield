@@ -18,25 +18,22 @@ function isActive(href: string): boolean {
 }
 ---
 
-<nav
-  aria-label="Primary"
-  class="pt-4 pb-0"
->
+<nav aria-label="Primary" class="pt-3 pb-0">
   <Container size="editorial">
     <ul
-      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-base"
+      class="no-scrollbar scroll-fade-x flex flex-nowrap items-center justify-between gap-x-3 overflow-x-auto overscroll-x-contain py-1 text-base"
     >
       {navItems.map((item) => {
         const active = isActive(item.href);
         const href =
           item.href === "/" && pathname === "/" ? "#welcome" : item.href;
         return (
-          <li>
+          <li class="shrink-0">
             <a
               href={href}
               aria-current={active ? "page" : undefined}
               class:list={[
-                "inline-block p-0 leading-snug underline underline-offset-4 outline-none motion-safe:transition-colors focus-ring",
+                "inline-block p-0 leading-snug whitespace-nowrap underline underline-offset-4 outline-none motion-safe:transition-colors focus-ring",
                 active
                   ? "font-semibold text-primary-hover decoration-primary-hover"
                   : "text-primary decoration-primary/60 hover:text-primary-hover hover:decoration-primary-hover",
