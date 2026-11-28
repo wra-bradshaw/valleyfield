@@ -21,7 +21,6 @@ const poster = await getImage({
 <Layout
   title="Contact — Valleyfield"
   description="Get in touch about hosting a wedding or catered event at Valleyfield in New Norfolk, Tasmania."
-  breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
 >
   <link
     slot="head"
@@ -34,7 +33,7 @@ const poster = await getImage({
   {turnstileSiteKey && (
     <script
       slot="head"
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
       async
       defer
     />

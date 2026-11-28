@@ -18,10 +18,10 @@ function isActive(href: string): boolean {
 }
 ---
 
-<nav aria-label="Primary" class="pt-3 pb-0">
+<nav aria-label="Primary" class="pt-1 pb-0 sm:pt-3">
   <Container size="editorial">
     <ul
-      class="no-scrollbar scroll-fade-x flex flex-nowrap items-center gap-x-3 overflow-x-auto overscroll-x-contain py-1 text-base"
+      class="no-scrollbar scroll-fade-x flex flex-nowrap items-center justify-between gap-x-2 overflow-x-auto overscroll-x-contain text-sm sm:justify-start sm:gap-x-4 sm:py-1 sm:text-base"
     >
       {navItems.map((item) => {
         const active = isActive(item.href);
@@ -33,10 +33,10 @@ function isActive(href: string): boolean {
               href={href}
               aria-current={active ? "page" : undefined}
               class:list={[
-                "inline-block p-0 leading-snug whitespace-nowrap underline underline-offset-4 outline-none motion-safe:transition-colors focus-ring",
+                "inline-flex min-h-11 items-center leading-snug whitespace-nowrap underline-offset-4 outline-none motion-safe:transition-colors focus-ring sm:min-h-0 sm:py-1",
                 active
-                  ? "font-semibold text-primary-hover decoration-primary-hover"
-                  : "text-primary decoration-primary/60 hover:text-primary-hover hover:decoration-primary-hover",
+                  ? "font-semibold text-primary-hover underline decoration-primary-hover"
+                  : "text-primary no-underline hover:text-primary-hover hover:underline hover:decoration-primary-hover",
               ]}
             >
               {item.label}

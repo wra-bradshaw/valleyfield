@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { useTurnstile } from "@/hooks/use-turnstile";
 
 interface FormErrors {
   name?: string;
@@ -28,17 +29,14 @@ interface ContactFormProps {
   turnstileSiteKey?: string;
 }
 
-declare global {
-  interface Window {
-    turnstile?: {
-      reset: () => void;
-    };
-  }
-}
-
 export default function ContactForm({
   turnstileSiteKey = "",
 }: ContactFormProps) {
+  const { containerRef: turnstileRef, reset: resetTurnstile } = useTurnstile({
+    siteKey: turnstileSiteKey,
+    theme: "light",
+    appearance: "interaction-only",
+  });
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
@@ -104,7 +102,7 @@ export default function ContactForm({
       };
 
       if (!response.ok) {
-        window.turnstile?.reset();
+        resetTurnstile();
         setSubmitError(
           data.error ??
             "Something went wrong while sending your enquiry. Please try again.",
@@ -114,7 +112,7 @@ export default function ContactForm({
 
       setSubmitted(true);
     } catch {
-      window.turnstile?.reset();
+      resetTurnstile();
       setSubmitError(
         "Unable to reach the server right now. Please try again in a moment.",
       );
@@ -262,14 +260,7 @@ export default function ContactForm({
         </Field>
       </FieldGroup>
 
-      {turnstileSiteKey && (
-        <div
-          className="cf-turnstile"
-          data-sitekey={turnstileSiteKey}
-          data-theme="light"
-          data-appearance="interaction-only"
-        />
-      )}
+      {turnstileSiteKey && <div ref={turnstileRef} />}
 
       <div>
         <Button type="submit" size="lg" disabled={submitting}>
