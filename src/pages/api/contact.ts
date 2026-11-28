@@ -163,7 +163,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const toEmail = cfEnv.CONTACT_TO_EMAIL ?? "will.bradshaw50@gmail.com";
   const fromEmail =
-    cfEnv.CONTACT_FROM_EMAIL ?? "enquiries@valleyfieldnewnorfolk.com.au";
+    cfEnv.CONTACT_FROM_EMAIL ?? "noreply@valleyfieldnewnorfolk.com.au";
   const guestsLine =
     guests !== null ? `Around ${guests} guests` : "Not specified";
 

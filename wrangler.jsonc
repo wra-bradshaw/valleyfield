@@ -13,11 +13,12 @@
   },
   "vars": {
     "CONTACT_TO_EMAIL": "will.bradshaw50@gmail.com",
-    "CONTACT_FROM_EMAIL": "enquiries@valleyfieldnewnorfolk.com.au"
+    "CONTACT_FROM_EMAIL": "noreply@valleyfieldnewnorfolk.com.au"
   },
   "send_email": [
     {
-      "name": "EMAIL"
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@valleyfieldnewnorfolk.com.au"]
     }
   ]
   // Once the bradshaw.page zone is on Cloudflare, serve the site at
