@@ -72,8 +72,8 @@ const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
       tabindex="-1"
       data-spacing-role="page-block"
       class:list={[
-        "flex-1 pb-8 outline-none",
-        hasBreadcrumbs ? "pt-3" : "pt-8",
+        "flex-1 pb-8 outline-none pt-2",
+        hasBreadcrumbs ? "md:pt-3" : "md:pt-8",
       ]}
     >
       <slot />
