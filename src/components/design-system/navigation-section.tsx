@@ -203,7 +203,7 @@ export function NavigationSection() {
               <AccordionContent>
                 Via CSS variables in{" "}
                 <code className="bg-muted px-1 py-0.5 font-mono text-xs">
-                  src/styles/index.css
+                  src/styles/tokens.css
                 </code>
                 .
               </AccordionContent>

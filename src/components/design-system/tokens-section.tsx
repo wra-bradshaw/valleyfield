@@ -280,11 +280,11 @@ export function TokensSection() {
       <Subsection title="Typography" className="flex-col items-stretch gap-3">
         <div className="grid gap-3 border border-border-strong bg-card p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+            <p className="text-2xl leading-tight font-normal tracking-tight sm:text-3xl">
               Display — H1
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              Source Serif 4 · text-3xl → text-4xl / 600 · leading-tight
+              Source Serif 4 · text-2xl → text-3xl / 400 · leading-tight
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
@@ -296,11 +296,11 @@ export function TokensSection() {
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-base leading-snug font-semibold">
+            <p className="text-lg leading-snug font-semibold">
               Subheading — H3
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-base / 600 · leading-snug
+              text-lg / 600 · leading-snug
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
@@ -316,15 +316,15 @@ export function TokensSection() {
               Body — Base. The quick brown fox jumps over the lazy dog.
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-base / 400 · body, section intro
+              text-base / 400 · body, primary nav
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm text-muted-foreground">
-              Muted — sm. Used for secondary copy and descriptions.
+              Muted — sm. Used for secondary copy, captions, and descriptions.
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-sm / 400 · muted copy, nav links
+              text-sm / 400 · muted copy, captions
             </code>
           </div>
         </div>
@@ -336,40 +336,37 @@ export function TokensSection() {
       >
         <div className="grid gap-3 border border-border-strong bg-card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-base">
-              Body with star{" "}
-              <span className="font-star" aria-hidden="true">
-                {"\u2734"}
-              </span>{" "}
-              inline — same advance and line-box metrics as Source Serif, no
-              layout shift.
+            <p className="text-2xl leading-tight font-normal tracking-tight sm:text-3xl">
+              Welcome to Valleyfield
+              <span className="font-star not-italic" aria-hidden="true">
+                {"\u202F\u2734"}
+              </span>
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              U+2734 · text-base / 400
+              U+2734 · headings &amp; wordmark only · 400
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-2xl font-semibold tracking-tight">
-              Semibold heading star{" "}
-              <span className="font-star" aria-hidden="true">
-                {"\u2734"}
-              </span>{" "}
-              tracks the weight
+            <p className="text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+              About Valleyfield
+              <span className="font-star not-italic" aria-hidden="true">
+                {"\u202F\u2734"}
+              </span>
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              variable 200–900, same as text
+              variable 200–900 · tracks heading weight
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-base text-muted-foreground italic">
-              Italic pull-quote star{" "}
-              <span className="font-star" aria-hidden="true">
-                {"\u2734"}
+            <p className="text-lg text-muted-foreground italic">
+              Italic heading with Valleyfield
+              <span className="font-star not-italic" aria-hidden="true">
+                {"\u202F\u2734"}
               </span>{" "}
               stays upright
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              upright only — pinned normal, no slant
+              upright only · omitted from prose, buttons &amp; copyright
             </code>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-2">

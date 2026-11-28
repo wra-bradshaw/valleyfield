@@ -33,8 +33,12 @@ export default function DesignSystemShowcase() {
         <Container>
           <div className="flex flex-col items-start gap-5 border-b border-border pb-6 sm:pb-8">
             <div className="flex flex-col gap-3">
-              <h1 className="text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl">
-                Valleyfield UI
+              <h1 className="text-2xl leading-tight font-normal tracking-tight text-foreground sm:text-3xl">
+                Valleyfield
+                <span aria-hidden="true" className="font-star not-italic">
+                  {"\u202F\u2734"}
+                </span>{" "}
+                UI
               </h1>
               <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Unified tokens, surface hierarchy, parent-owned spacing, and
