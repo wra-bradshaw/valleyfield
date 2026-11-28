@@ -6,6 +6,12 @@ import type { ImageMetadata } from "astro";
  * ProgressiveImage — responsive `<picture>` built on `astro:assets` (`avif`,
  * `webp`, `jpeg`) with optional portrait art direction.
  */
+interface QualityByFormat {
+  avif?: number;
+  webp?: number;
+  jpeg?: number;
+}
+
 interface Props {
   src: ImageMetadata;
   portraitSrc?: ImageMetadata;
@@ -13,6 +19,7 @@ interface Props {
   widths?: number[];
   portraitWidths?: number[];
   sizes?: string;
+  quality?: number | QualityByFormat;
   class?: string;
   imgClass?: string;
   priority?: boolean;
@@ -25,10 +32,15 @@ const {
   widths = [640, 1024, 1440, 1920],
   portraitWidths = [480, 640, 768, 1080],
   sizes = "100vw",
+  quality,
   class: className,
   imgClass,
   priority = false,
 } = Astro.props;
+
+const avifQuality = typeof quality === "number" ? quality : quality?.avif;
+const webpQuality = typeof quality === "number" ? quality : quality?.webp;
+const jpegQuality = typeof quality === "number" ? quality : quality?.jpeg;
 
 const portraitMedia = "(max-width: 640px) and (orientation: portrait)";
 const fallbackWidth = Math.min(
@@ -44,15 +56,34 @@ const portraitFallbackWidth = portraitSrc
   : undefined;
 
 const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
-  getImage({ src, width: fallbackWidth, widths, format: "avif" }),
-  getImage({ src, width: fallbackWidth, widths, format: "webp" }),
-  getImage({ src, width: fallbackWidth, widths, format: "jpeg" }),
+  getImage({
+    src,
+    width: fallbackWidth,
+    widths,
+    format: "avif",
+    ...(avifQuality !== undefined ? { quality: avifQuality } : {}),
+  }),
+  getImage({
+    src,
+    width: fallbackWidth,
+    widths,
+    format: "webp",
+    ...(webpQuality !== undefined ? { quality: webpQuality } : {}),
+  }),
+  getImage({
+    src,
+    width: fallbackWidth,
+    widths,
+    format: "jpeg",
+    ...(jpegQuality !== undefined ? { quality: jpegQuality } : {}),
+  }),
   portraitSrc
     ? getImage({
         src: portraitSrc,
         width: portraitFallbackWidth,
         widths: portraitWidths,
         format: "avif",
+        ...(avifQuality !== undefined ? { quality: avifQuality } : {}),
       })
     : undefined,
   portraitSrc
@@ -61,6 +92,7 @@ const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
         width: portraitFallbackWidth,
         widths: portraitWidths,
         format: "webp",
+        ...(webpQuality !== undefined ? { quality: webpQuality } : {}),
       })
     : undefined,
 ]);
