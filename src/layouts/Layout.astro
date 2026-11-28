@@ -1,84 +1,15 @@
 ---
-import { Font } from "astro:assets";
-import Container from "../components/Container.astro";
-import Footer from "../components/Footer.astro";
-import SiteBreadcrumb, {
-  type BreadcrumbEntry,
-} from "../components/SiteBreadcrumb.tsx";
-import SiteNav from "../components/SiteNav.astro";
+import LayoutShell, { type Props as LayoutProps } from "./LayoutShell.astro";
 import "../styles/index.css";
 
-interface Props {
-  title?: string;
-  description?: string;
-  breadcrumbs?: BreadcrumbEntry[];
-  noIndex?: boolean;
-  hideChrome?: boolean;
-}
+export type Props = LayoutProps;
 
-const {
-  title = "Valleyfield",
-  description = "Valleyfield is a historic privately owned property and event venue in New Norfolk, Tasmania.",
-  breadcrumbs,
-  noIndex = false,
-  hideChrome = false,
-} = Astro.props;
-
+const hasHead = Astro.slots.has("head");
 const hasHero = Astro.slots.has("hero");
-const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
 ---
 
-<!doctype html>
-<html
-  lang="en"
-  class="motion-safe:scroll-smooth font-sans antialiased selection:bg-primary selection:text-primary-foreground"
->
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{title}</title>
-    <meta name="description" content={description}>
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#f5faf5">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-
-    <Font cssVariable="--font-source-serif" preload={[{ style: "normal" }]} />
-    <Font cssVariable="--font-valleyfield-star" preload />
-    <slot name="head" />
-  </head>
-
-  <body
-    class="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
-  >
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:bg-primary focus:px-4 focus:text-sm focus:font-medium focus:text-primary-foreground focus-ring"
-    >
-      Skip to content
-    </a>
-
-    {hasHero && <slot name="hero" />}
-
-    {!hideChrome && <SiteNav />}
-
-    {hasBreadcrumbs && breadcrumbs && (
-      <Container size="editorial" class="pt-3 sm:pt-7">
-        <SiteBreadcrumb items={breadcrumbs} />
-      </Container>
-    )}
-
-    <main
-      id="main"
-      tabindex="-1"
-      data-spacing-role="page-block"
-      class:list={[
-        "flex-1 pb-8 outline-none pt-2",
-        hasBreadcrumbs ? "md:pt-3" : "md:pt-8",
-      ]}
-    >
-      <slot />
-    </main>
-
-    {!hideChrome && <Footer />}
-  </body>
-</html>
+<LayoutShell {...Astro.props}>
+  {hasHead && <slot name="head" slot="head" />}
+  {hasHero && <slot name="hero" slot="hero" />}
+  <slot />
+</LayoutShell>

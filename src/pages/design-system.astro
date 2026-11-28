@@ -1,13 +1,13 @@
 ---
 import DesignSystemShowcase from "../components/design-system-showcase.tsx";
-import Layout from "../layouts/Layout.astro";
+import LayoutShell from "../layouts/LayoutShell.astro";
 import "../styles/design-system.css";
 ---
 
-<Layout
+<LayoutShell
   title="Valleyfield UI — Design System"
   description="Complete Valleyfield design system tokens, typography, layout rhythm, and Base UI components."
   noIndex
 >
   <DesignSystemShowcase client:load />
-</Layout>
+</LayoutShell>
