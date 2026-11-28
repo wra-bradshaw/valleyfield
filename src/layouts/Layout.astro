@@ -8,7 +8,7 @@ const hasHead = Astro.slots.has("head");
 const hasHero = Astro.slots.has("hero");
 ---
 
-<LayoutShell {...Astro.props}>
+<LayoutShell {...Astro.props} hasHero={hasHero}>
   {hasHead && <slot name="head" slot="head" />}
   {hasHero && <slot name="hero" slot="hero" />}
   <slot />

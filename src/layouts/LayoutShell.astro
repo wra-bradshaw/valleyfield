@@ -13,6 +13,8 @@ export interface Props {
   breadcrumbs?: BreadcrumbEntry[];
   noIndex?: boolean;
   hideChrome?: boolean;
+  themeColor?: string;
+  hasHero?: boolean;
 }
 
 const {
@@ -21,24 +23,35 @@ const {
   breadcrumbs,
   noIndex = false,
   hideChrome = false,
+  themeColor = "#f5faf5",
+  hasHero: hasHeroProp,
 } = Astro.props;
 
-const hasHero = Astro.slots.has("hero");
+const hasHero = hasHeroProp ?? Astro.slots.has("hero");
 const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
 ---
 
 <!doctype html>
 <html
   lang="en"
-  class="motion-safe:scroll-smooth font-sans antialiased selection:bg-primary selection:text-primary-foreground"
+  data-hero-top={hasHero ? "" : undefined}
+  class:list={[
+    "motion-safe:scroll-smooth font-sans antialiased selection:bg-primary selection:text-primary-foreground",
+    hasHero
+      ? "data-hero-top:bg-[#80ace6] bg-background sm:data-hero-top:bg-background"
+      : "bg-background",
+  ]}
 >
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
     <title>{title}</title>
     <meta name="description" content={description}>
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#f5faf5">
+    <meta name="theme-color" content={themeColor}>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
     <Font cssVariable="--font-source-serif" preload={[{ style: "normal" }]} />
@@ -47,7 +60,13 @@ const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
   </head>
 
   <body
-    class="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground"
+    data-hero-top={hasHero ? "" : undefined}
+    class:list={[
+      "flex min-h-dvh flex-col overflow-x-clip text-foreground",
+      hasHero
+        ? "data-hero-top:bg-[#80ace6] bg-background sm:data-hero-top:bg-background"
+        : "bg-background pt-[env(safe-area-inset-top)]",
+    ]}
   >
     <a
       href="#main"
@@ -58,26 +77,46 @@ const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
 
     {hasHero && <slot name="hero" />}
 
-    {!hideChrome && <SiteNav />}
+    <div class="flex flex-1 flex-col bg-background">
+      {!hideChrome && <SiteNav />}
 
-    {hasBreadcrumbs && breadcrumbs && (
-      <Container size="editorial" class="pt-3 sm:pt-7">
-        <SiteBreadcrumb items={breadcrumbs} />
-      </Container>
+      {hasBreadcrumbs && breadcrumbs && (
+        <Container size="editorial" class="pt-3 sm:pt-7">
+          <SiteBreadcrumb items={breadcrumbs} />
+        </Container>
+      )}
+
+      <main
+        id="main"
+        tabindex="-1"
+        data-spacing-role="page-block"
+        class:list={[
+          "flex-1 pb-8 outline-none",
+          hasBreadcrumbs ? "pt-3" : "pt-4 sm:pt-8",
+        ]}
+      >
+        <slot />
+      </main>
+
+      {!hideChrome && <Footer />}
+    </div>
+
+    {hasHero && (
+      <script is:inline define:vars={{ heroThemeColor: themeColor }}>
+        (() => { const root = document.documentElement; const body =
+        document.body; const meta =
+        document.querySelector('meta[name="theme-color"]'); const pageBg =
+        "#f5faf5"; let atTop = true; const sync = () => { const next =
+        window.scrollY < 48; if (next === atTop) return; atTop = next; if (next)
+        { root.setAttribute("data-hero-top", "");
+        body.setAttribute("data-hero-top", ""); if (meta)
+        meta.setAttribute("content", heroThemeColor); } else {
+        root.removeAttribute("data-hero-top");
+        body.removeAttribute("data-hero-top"); if (meta)
+        meta.setAttribute("content", pageBg); } }; sync();
+        window.addEventListener("scroll", sync, { passive: true });
+        window.addEventListener("pageshow", sync); })();
+      </script>
     )}
-
-    <main
-      id="main"
-      tabindex="-1"
-      data-spacing-role="page-block"
-      class:list={[
-        "flex-1 pb-8 outline-none",
-        hasBreadcrumbs ? "pt-3" : "pt-8",
-      ]}
-    >
-      <slot />
-    </main>
-
-    {!hideChrome && <Footer />}
   </body>
 </html>
