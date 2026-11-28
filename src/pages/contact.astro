@@ -14,7 +14,7 @@ const turnstileSiteKey =
 const poster = await getImage({
   src: dayNightPoster,
   width: 960,
-  format: "avif",
+  format: "webp",
 });
 ---
 
@@ -27,7 +27,7 @@ const poster = await getImage({
     rel="preload"
     as="image"
     href={poster.src}
-    type="image/avif"
+    type="image/webp"
     fetchpriority="high"
   >
   {turnstileSiteKey && (

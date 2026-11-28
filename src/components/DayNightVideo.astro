@@ -10,31 +10,36 @@ interface Props {
 const { class: className, poster: posterProp } = Astro.props;
 const poster =
   posterProp ??
-  (await getImage({ src: dayNightPoster, width: 960, format: "avif" })).src;
+  (await getImage({ src: dayNightPoster, width: 960, format: "webp" })).src;
 ---
 
 <video
   data-day-night-video
+  autoplay
   muted
   loop
   playsinline
   webkit-playsinline
-  preload="none"
+  preload="metadata"
   poster={poster}
   width="1440"
   height="1080"
   aria-label="Slow day-to-night time-lapse of the historic Valleyfield hop kiln and sandstone Coach House"
   class:list={[
-    "relative left-1/2 block aspect-4/3 w-[min(92vw,48rem)] min-w-full max-w-none -translate-x-1/2 bg-muted object-cover",
+    "block aspect-4/3 w-full bg-muted object-cover sm:relative sm:left-1/2 sm:w-[min(92vw,48rem)] sm:min-w-full sm:max-w-none sm:-translate-x-1/2",
     className,
   ]}
 >
   <source
     src="/video/day-night-1440.webm"
-    type="video/webm"
+    type='video/webm; codecs="av01.0.08M.08"'
     media="(min-width: 768px)"
   >
-  <source src="/video/day-night-960.webm" type="video/webm">
+  <source
+    src="/video/day-night-960.webm"
+    type='video/webm; codecs="av01.0.04M.08"'
+  >
+  <source src="/video/day-night-960.mp4" type="video/mp4">
 </video>
 
 <script>
