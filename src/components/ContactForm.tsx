@@ -209,7 +209,7 @@ export default function ContactForm({
             Explain what you are contacting about.
           </FieldLabel>
           <FieldDescription>
-            Include all relevant details about your event including approximate
+            Include relevant details about your event including approximate
             dates.
           </FieldDescription>
           <Textarea
