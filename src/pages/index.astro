@@ -10,22 +10,37 @@ import Prose from "../components/Prose.astro";
 import { buttonVariants } from "../components/ui/button";
 import ValleyfieldName from "../components/ValleyfieldName.astro";
 import Layout from "../layouts/Layout.astro";
+const heroGrainSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
 ---
 
 <Layout
   title="Valleyfield — New Norfolk, Tasmania"
   description="Valleyfield is a privately owned National Trust property and historic coach house event venue beside the Derwent River in New Norfolk, Tasmania."
 >
-  <section slot="hero" aria-label="Valleyfield Coach House courtyard">
+  <section
+    slot="hero"
+    aria-label="Valleyfield Coach House courtyard"
+    class="relative overflow-hidden"
+  >
     <ProgressiveImage
       src={heroLandscapeImg}
       portraitSrc={heroPortraitImg}
       alt="The historic sandstone Coach House at Valleyfield with open timber doors, fire pits in the gravel courtyard, and climbing roses."
-      widths={[640, 1024, 1440, 1920]}
+      widths={[640, 1024, 1440, 1920, 2560, 3200]}
+      portraitWidths={[480, 768, 1080, 1440]}
       sizes="100vw"
+      quality={{ avif: 65, webp: 84, jpeg: 86 }}
       priority
       class="block w-full bg-muted"
       imgClass="block h-[78svh] w-full object-cover object-center sm:h-[calc(100svh-3.75rem)] sm:object-[50%_20%]"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-repeat opacity-[0.16] mix-blend-overlay"
+      style={{
+        backgroundImage: heroGrainSvg,
+        backgroundSize: "200px 200px",
+      }}
     />
   </section>
 
@@ -37,14 +52,14 @@ import Layout from "../layouts/Layout.astro";
         </h1>
 
         <p>
-          <ValleyfieldName /> is located in New Norfolk, Tasmania — about a 40
-          minute drive from Hobart.
+          Valleyfield is located in New Norfolk, Tasmania — about a 40 minute
+          drive from Hobart.
         </p>
 
         <p>
-          <ValleyfieldName /> is a privately owned property, listed with the
-          National Trust. The house is one of the oldest continuously lived in
-          homes in Australia.
+          Valleyfield is a privately owned property, listed with the National
+          Trust. The house is one of the oldest continuously lived in homes in
+          Australia.
         </p>
 
         <p>
@@ -79,7 +94,7 @@ import Layout from "../layouts/Layout.astro";
 
       <div class="flex flex-wrap items-center gap-3">
         <a href="/events" class={cn(buttonVariants({ variant: "default" }))}>
-          Events at <ValleyfieldName />
+          Events at Valleyfield
         </a>
         <a href="/about" class={cn(buttonVariants({ variant: "outline" }))}>
           Our history

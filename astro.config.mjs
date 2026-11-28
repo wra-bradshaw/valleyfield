@@ -4,7 +4,6 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import { rehypeResponsiveImages } from "./src/lib/rehype-responsive-images";
-import { rehypeValleyfieldStar } from "./src/lib/rehype-valleyfield-star";
 
 export default defineConfig({
   integrations: [react()],
@@ -22,7 +21,7 @@ export default defineConfig({
     },
   },
   markdown: {
-    rehypePlugins: [rehypeValleyfieldStar, rehypeResponsiveImages],
+    rehypePlugins: [rehypeResponsiveImages],
   },
   vite: {
     plugins: [tailwindcss()],
