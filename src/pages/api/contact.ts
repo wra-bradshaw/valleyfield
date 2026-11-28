@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
+import { logger as rootLogger, serializeError } from "@/lib/logger";
 
 export const prerender = false;
 
@@ -22,7 +23,7 @@ interface SendEmailBinding {
 }
 
 interface ContactEnv {
-  EMAIL: SendEmailBinding;
+  EMAIL?: SendEmailBinding;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
@@ -62,13 +63,26 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-export const POST: APIRoute = async ({ request }) => {
+function getEmailDomain(address: string): string | undefined {
+  const atIndex = address.lastIndexOf("@");
+  return atIndex > -1 ? address.slice(atIndex + 1).toLowerCase() : undefined;
+}
+
+export const POST: APIRoute = async ({ request, locals }) => {
   const cfEnv = env as unknown as ContactEnv;
+  const log = (locals.logger ?? rootLogger).child({ component: "contact_api" });
 
   let payload: ContactPayload;
   try {
     payload = (await request.json()) as ContactPayload;
-  } catch {
+  } catch (error) {
+    log.warn(
+      "contact.payload.invalid",
+      "Failed to parse contact JSON payload",
+      {
+        error: serializeError(error),
+      },
+    );
     return json({ error: "Invalid request payload." }, 400);
   }
 
@@ -77,6 +91,7 @@ export const POST: APIRoute = async ({ request }) => {
     typeof payload.website === "string" &&
     payload.website.trim().length > 0
   ) {
+    log.info("contact.honeypot.triggered", "Ignored honeypot submission");
     return json({ ok: true });
   }
 
@@ -86,7 +101,11 @@ export const POST: APIRoute = async ({ request }) => {
       : "";
 
   if (!cfEnv.TURNSTILE_SECRET_KEY) {
-    console.error("TURNSTILE_SECRET_KEY is not configured.");
+    log.error(
+      "contact.config.missing",
+      "TURNSTILE_SECRET_KEY is not configured",
+      { missingVar: "TURNSTILE_SECRET_KEY" },
+    );
     return json(
       {
         error:
@@ -97,6 +116,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (!turnstileToken) {
+    log.warn("contact.turnstile.missing", "Missing Turnstile token");
     return json(
       { error: "Please complete the verification check and try again." },
       400,
@@ -113,6 +133,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let verifyResult: TurnstileVerifyResponse;
+  const verifyStart = performance.now();
   try {
     const verifyRes = await fetch(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
@@ -122,17 +143,38 @@ export const POST: APIRoute = async ({ request }) => {
         body: verifyBody,
       },
     );
+    if (!verifyRes.ok) {
+      log.error(
+        "contact.turnstile.http_error",
+        "Turnstile siteverify returned non-OK status",
+        {
+          httpStatus: verifyRes.status,
+          durationMs: Math.round(performance.now() - verifyStart),
+        },
+      );
+      return json(
+        { error: "Verification check failed. Please try again." },
+        502,
+      );
+    }
     verifyResult = (await verifyRes.json()) as TurnstileVerifyResponse;
   } catch (error) {
-    console.error("Turnstile verification request failed:", error);
+    log.error(
+      "contact.turnstile.fetch_failed",
+      "Turnstile verification request failed",
+      {
+        durationMs: Math.round(performance.now() - verifyStart),
+        error: serializeError(error),
+      },
+    );
     return json({ error: "Verification check failed. Please try again." }, 502);
   }
 
   if (!verifyResult.success) {
-    console.warn(
-      "Turnstile verification rejected:",
-      verifyResult["error-codes"],
-    );
+    log.warn("contact.turnstile.rejected", "Turnstile verification rejected", {
+      errorCodes: verifyResult["error-codes"] ?? [],
+      durationMs: Math.round(performance.now() - verifyStart),
+    });
     return json({ error: "Verification check failed. Please try again." }, 400);
   }
 
@@ -146,18 +188,43 @@ export const POST: APIRoute = async ({ request }) => {
       : null;
 
   if (!name || name.length > 200) {
+    log.warn("contact.validation.failed", "Invalid name field", {
+      field: "name",
+      length: name.length,
+    });
     return json({ error: "Please enter your full name." }, 400);
   }
   if (!email || email.length > 320 || !EMAIL_RE.test(email)) {
+    log.warn("contact.validation.failed", "Invalid email field", {
+      field: "email",
+      length: email.length,
+    });
     return json({ error: "Please enter a valid email address." }, 400);
   }
   if (!details || details.length > 10_000) {
+    log.warn("contact.validation.failed", "Invalid details field", {
+      field: "details",
+      length: details.length,
+    });
     return json(
       {
         error:
           "Please include some details about your event and approximate dates.",
       },
       400,
+    );
+  }
+
+  if (!cfEnv.EMAIL) {
+    log.error("contact.config.missing", "EMAIL binding is not configured", {
+      missingBinding: "EMAIL",
+    });
+    return json(
+      {
+        error:
+          "Something went wrong while sending your enquiry. Please try again later.",
+      },
+      500,
     );
   }
 
@@ -210,6 +277,11 @@ export const POST: APIRoute = async ({ request }) => {
     "<p>Valleyfield<br>120 Hamilton Road, New Norfolk, Tasmania, Australia 7140<br>Visits by appointment only.</p>",
   ].join("\n");
 
+  let step: "enquiry" | "confirmation" = "enquiry";
+  const emailStart = performance.now();
+  let enquiryDurationMs = 0;
+  let confirmationDurationMs = 0;
+
   try {
     await cfEnv.EMAIL.send({
       from: { name: "Valleyfield Enquiries", email: fromEmail },
@@ -219,7 +291,10 @@ export const POST: APIRoute = async ({ request }) => {
       text: enquiryText,
       html: enquiryHtml,
     });
+    enquiryDurationMs = Math.round(performance.now() - emailStart);
 
+    step = "confirmation";
+    const confirmStart = performance.now();
     await cfEnv.EMAIL.send({
       from: { name: "Valleyfield", email: fromEmail },
       to: [{ name, email }],
@@ -228,8 +303,16 @@ export const POST: APIRoute = async ({ request }) => {
       text: confirmationText,
       html: confirmationHtml,
     });
+    confirmationDurationMs = Math.round(performance.now() - confirmStart);
   } catch (error) {
-    console.error("Failed to send contact enquiry email:", error);
+    log.error("contact.email.send_failed", "Failed to send contact email", {
+      step,
+      fromEmail,
+      recipientDomain:
+        step === "enquiry" ? getEmailDomain(toEmail) : getEmailDomain(email),
+      durationMs: Math.round(performance.now() - emailStart),
+      error: serializeError(error),
+    });
     return json(
       {
         error:
@@ -238,6 +321,14 @@ export const POST: APIRoute = async ({ request }) => {
       500,
     );
   }
+
+  log.info("contact.submitted", "Contact enquiry and confirmation sent", {
+    guests,
+    detailsLength: details.length,
+    recipientDomain: getEmailDomain(email),
+    enquiryDurationMs,
+    confirmationDurationMs,
+  });
 
   return json({ ok: true });
 };
