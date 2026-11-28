@@ -23,7 +23,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
     <div class="flex flex-col gap-8">
       <header class="flex flex-col gap-2">
         <h1
-          class="font-heading text-3xl leading-tight font-normal tracking-[-0.02em] text-foreground sm:text-4xl"
+          class="font-heading text-3xl leading-tight font-normal text-foreground sm:text-4xl"
         >
           Blog
         </h1>
@@ -62,7 +62,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
                 >
                   {dateFormatter.format(post.data.pubDate)}
                 </time>
-                <h2 class="font-heading text-xl leading-snug font-semibold tracking-tight text-foreground motion-safe:transition-colors group-hover:text-primary group-hover:underline group-hover:underline-offset-4">
+                <h2 class="font-heading text-xl leading-snug font-semibold text-foreground motion-safe:transition-colors group-hover:text-primary group-hover:underline group-hover:underline-offset-4">
                   {post.data.title}
                 </h2>
               </div>
