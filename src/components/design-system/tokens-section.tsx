@@ -4,7 +4,7 @@ import { Section, Subsection } from "./section";
 const paletteScales = [
   {
     name: "Pine",
-    role: "Brand primary & deep ink",
+    role: "Brand & ink",
     swatches: [
       ["50", "bg-pine-50 text-pine-950 border-border", "#f2fcf1"],
       ["100", "bg-pine-100 text-pine-950 border-border", "#dff8df"],
@@ -21,7 +21,7 @@ const paletteScales = [
   },
   {
     name: "Sage",
-    role: "Tinted neutral canvas, hairlines & copy",
+    role: "Canvas & neutrals",
     swatches: [
       ["0", "bg-sage-0 text-sage-950 border-border", "#fcfefc"],
       ["50", "bg-sage-50 text-sage-950 border-border", "#f5faf5"],
@@ -39,7 +39,7 @@ const paletteScales = [
   },
   {
     name: "Mint & Status",
-    role: "Vivid highlight, destructive, warning & info",
+    role: "Accent & status",
     swatches: [
       ["mint-500", "bg-mint-500 text-pine-950 border-transparent", "#02c570"],
       ["mint-600", "bg-mint-600 text-pine-950 border-transparent", "#059669"],
@@ -168,14 +168,10 @@ function TokenSwatchCard({
 
 export function TokensSection() {
   return (
-    <Section
-      id="tokens"
-      title="Design tokens"
-      description="Every color in the system belongs to a Tailwind-native primitive scale and maps to semantic elevation, border, focus, and status tokens. Overlays reuse the card surface and lift only through a border-strong hairline and shadow-overlay."
-    >
+    <Section id="tokens" title="Tokens">
       <Subsection
         title="Semantic roles"
-        className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6"
+        className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3"
       >
         {semanticTokens.map(([cls, label, cssVar]) => (
           <TokenSwatchCard
@@ -190,7 +186,7 @@ export function TokensSection() {
 
       <Subsection
         title="Structure & focus"
-        className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-6"
+        className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3"
       >
         {structureTokens.map(([cls, label, cssVar]) => (
           <TokenSwatchCard
@@ -239,18 +235,7 @@ export function TokensSection() {
                 {scale.role}
               </span>
             </div>
-            <div
-              className={cn(
-                "grid grid-cols-3 gap-1.5 sm:grid-cols-6",
-                scale.swatches.length === 12
-                  ? "md:grid-cols-12"
-                  : scale.swatches.length === 11
-                    ? "md:grid-cols-11"
-                    : scale.swatches.length === 8
-                      ? "md:grid-cols-8"
-                      : "md:grid-cols-7",
-              )}
-            >
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
               {scale.swatches.map(([step, cls, hex]) => (
                 <div
                   key={`${scale.name}-${step}`}
@@ -280,19 +265,19 @@ export function TokensSection() {
       <Subsection title="Typography" className="flex-col items-stretch gap-3">
         <div className="grid gap-3 border border-border-strong bg-card p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-2xl leading-tight font-normal tracking-tight sm:text-3xl">
+            <p className="text-3xl leading-tight font-normal sm:text-4xl">
               Display — H1
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              Source Serif 4 · text-2xl → text-3xl / 400 · leading-tight
+              text-3xl → text-4xl · 400 · leading-tight
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+            <p className="text-xl leading-snug font-semibold sm:text-2xl">
               Heading — H2
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-xl → text-2xl / 600 · leading-snug
+              text-xl → text-2xl · 600
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
@@ -300,31 +285,29 @@ export function TokensSection() {
               Subheading — H3
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-lg / 600 · leading-snug
+              text-lg · 600
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
             <p className="text-lg leading-relaxed">
-              Lead — introductory copy that sits under a page title.
+              Lead — Opening paragraph under a title.
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-lg / 400 · leading-relaxed
+              text-lg · 400 · leading-relaxed
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-base">
-              Body — Base. The quick brown fox jumps over the lazy dog.
-            </p>
+            <p className="text-base">Body — New Norfolk, Tasmania.</p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-base / 400 · body, primary nav
+              text-base · 400
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm text-muted-foreground">
-              Muted — sm. Used for secondary copy, captions, and descriptions.
+              Muted — Captions and secondary copy.
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-sm / 400 · muted copy, captions
+              text-sm · 400 · muted
             </code>
           </div>
         </div>
@@ -336,37 +319,37 @@ export function TokensSection() {
       >
         <div className="grid gap-3 border border-border-strong bg-card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-2xl leading-tight font-normal tracking-tight sm:text-3xl">
+            <p className="text-3xl leading-tight font-normal sm:text-4xl">
               Welcome to Valleyfield
               <span className="font-star not-italic" aria-hidden="true">
                 {"\u202F\u2734"}
               </span>
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              U+2734 · headings &amp; wordmark only · 400
+              U+2734 · 400 · headings &amp; wordmark
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-            <p className="text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
+            <p className="text-xl leading-snug font-semibold sm:text-2xl">
               About Valleyfield
               <span className="font-star not-italic" aria-hidden="true">
                 {"\u202F\u2734"}
               </span>
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              variable 200–900 · tracks heading weight
+              wght 200–900 · inherits weight
             </code>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
             <p className="text-lg text-muted-foreground italic">
-              Italic heading with Valleyfield
+              Italic Valleyfield
               <span className="font-star not-italic" aria-hidden="true">
                 {"\u202F\u2734"}
               </span>{" "}
               stays upright
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              upright only · omitted from prose, buttons &amp; copyright
+              upright only · no synthesis
             </code>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -386,7 +369,7 @@ export function TokensSection() {
               <span className="text-sm text-foreground">Ag</span>
             </p>
             <code className="font-mono text-xs text-subtle-foreground">
-              text-2xl / 4xl / 5xl / 6xl vs caps · 16px floor
+              2xl / 4xl / 5xl / 6xl
             </code>
           </div>
         </div>

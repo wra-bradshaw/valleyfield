@@ -11,11 +11,7 @@ import { Section, Subsection } from "./section";
 
 export function ButtonsSection() {
   return (
-    <Section
-      id="buttons"
-      title="Buttons & actions"
-      description="Consistent heights, optical padding, local focus rings, and crisp semantic states."
-    >
+    <Section id="buttons" title="Buttons & actions">
       <Subsection
         title="Button variants"
         className="flex-col items-stretch gap-3"

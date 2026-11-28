@@ -19,7 +19,7 @@ export function Section({
       className="flex scroll-mt-8 flex-col gap-6 border-b border-border py-8 last:border-b-0 last:pb-0 sm:scroll-mt-20 sm:py-10"
     >
       <div data-spacing-role="content" className="flex flex-col gap-1.5">
-        <h2 className="text-xl leading-snug font-semibold tracking-tight text-foreground sm:text-2xl">
+        <h2 className="text-xl leading-snug font-semibold text-foreground sm:text-2xl">
           {title}
         </h2>
         {description ? (

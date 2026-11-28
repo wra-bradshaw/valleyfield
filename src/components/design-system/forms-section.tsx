@@ -49,15 +49,8 @@ export function FormsSection() {
   const [sliderValue, setSliderValue] = useState<number[]>([42]);
 
   return (
-    <Section
-      id="forms"
-      title="Forms & inputs"
-      description="Tactile card-surface inputs with crisp border contrast and a 44px touch target that settles to 36px on fine pointers."
-    >
-      <Subsection
-        title="Text inputs"
-        className="grid w-full gap-6 md:grid-cols-2 lg:grid-cols-3"
-      >
+    <Section id="forms" title="Forms & inputs">
+      <Subsection title="Text inputs" className="grid w-full gap-5">
         <Field className="w-full">
           <FieldLabel htmlFor="name">Name</FieldLabel>
           <Input
@@ -94,10 +87,7 @@ export function FormsSection() {
           <FieldError id="email-error">Enter a valid email address.</FieldError>
         </Field>
       </Subsection>
-      <Subsection
-        title="Selects & groups"
-        className="grid w-full gap-5 sm:grid-cols-2"
-      >
+      <Subsection title="Selects & groups" className="grid w-full gap-5">
         <Field className="w-full">
           <FieldLabel htmlFor="fruit-select">Fruit</FieldLabel>
           <Select items={fruits} defaultValue="apple">
@@ -155,7 +145,7 @@ export function FormsSection() {
       </Subsection>
       <Subsection
         title="Choices & sliders"
-        className="grid w-full gap-6 border border-border-strong bg-card p-5 md:grid-cols-2"
+        className="grid w-full gap-5 border border-border-strong bg-card p-5"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex items-center gap-2">
@@ -205,7 +195,7 @@ export function FormsSection() {
             className="w-full"
           />
         </div>
-        <FieldGroup className="md:col-span-2">
+        <FieldGroup>
           <Field orientation="horizontal" className="items-center">
             <Switch
               id="notifications-field"
@@ -220,7 +210,7 @@ export function FormsSection() {
                 Notifications
               </FieldLabel>
               <FieldDescription id="notifications-field-description">
-                Send a digest when design tokens change.
+                Weekly token updates.
               </FieldDescription>
             </div>
           </Field>

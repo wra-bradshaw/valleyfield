@@ -46,8 +46,8 @@ const tiers = [
   {
     name: "Starter",
     price: "$0",
-    cadence: "free forever",
-    description: "For side projects and experiments.",
+    cadence: "free",
+    description: "Small projects.",
     features: ["3 projects", "Community support", "Basic analytics"],
     cta: "Choose Starter",
     featured: false,
@@ -55,12 +55,12 @@ const tiers = [
   {
     name: "Studio",
     price: "$29",
-    cadence: "per month",
-    description: "For growing teams shipping real product.",
+    cadence: "/ mo",
+    description: "Active teams.",
     features: [
       "Everything in Starter",
       "Unlimited projects",
-      "Design token sync",
+      "Token sync",
       "Priority support",
     ],
     cta: "Choose Studio",
@@ -69,8 +69,8 @@ const tiers = [
   {
     name: "Scale",
     price: "Custom",
-    cadence: "annual billing",
-    description: "For organizations with requirements.",
+    cadence: "annual",
+    description: "Custom plans.",
     features: [
       "Everything in Studio",
       "SSO / SAML",
@@ -84,15 +84,8 @@ const tiers = [
 
 export function CardsSection() {
   return (
-    <Section
-      id="cards"
-      title="Cards, alerts & lists"
-      description="Elevated card surfaces, aligned footers, semantic alerts, and structured list items."
-    >
-      <Subsection
-        title="Pricing tiers"
-        className="grid w-full items-stretch gap-5 md:grid-cols-3"
-      >
+    <Section id="cards" title="Cards, alerts & lists">
+      <Subsection title="Pricing tiers" className="grid w-full gap-4">
         {tiers.map((tier) => (
           <Card
             key={tier.name}
@@ -107,9 +100,7 @@ export function CardsSection() {
                 </CardAction>
               ) : null}
               <CardTitle>{tier.name}</CardTitle>
-              <CardDescription className="md:min-h-10">
-                {tier.description}
-              </CardDescription>
+              <CardDescription>{tier.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <p className="text-3xl font-semibold tracking-tight tabular-nums">
@@ -141,94 +132,80 @@ export function CardsSection() {
           </Card>
         ))}
       </Subsection>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Subsection title="Alerts" className="flex-col items-stretch gap-3">
-          <Alert role="status">
-            <InfoIcon />
-            <AlertTitle>Heads up</AlertTitle>
-            <AlertDescription>
-              Default alert using the elevated card surface.
-            </AlertDescription>
-          </Alert>
-          <Alert variant="success" role="status">
-            <CheckCircleIcon />
-            <AlertTitle>Tokens verified</AlertTitle>
-            <AlertDescription>
-              All color pairs meet contrast requirements.
-            </AlertDescription>
-          </Alert>
-          <Alert variant="warning" role="status">
-            <WarningIcon />
-            <AlertTitle>Review pending</AlertTitle>
-            <AlertDescription>
-              Two deprecated aliases remain in legacy templates.
-            </AlertDescription>
-          </Alert>
-          <Alert variant="info" role="status">
-            <InfoIcon />
-            <AlertTitle>Sync complete</AlertTitle>
-            <AlertDescription>
-              Token aliases resolved from the source map.
-            </AlertDescription>
-          </Alert>
-          <Alert variant="destructive" role="status">
-            <WarningCircleIcon />
-            <AlertTitle>Build failed</AlertTitle>
-            <AlertDescription>
-              Check token mapping before deploying.
-            </AlertDescription>
-          </Alert>
-        </Subsection>
-        <div className="flex min-w-0 flex-col gap-6">
-          <Subsection title="List" className="flex-col items-stretch">
-            <ItemGroup className="gap-0 border border-border-strong bg-card">
-              <Item>
-                <ItemMedia variant="icon">
-                  <TrayIcon className="size-4" />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>Inbox</ItemTitle>
-                  <ItemDescription>12 unread messages</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Badge variant="neutral">12</Badge>
-                </ItemActions>
-              </Item>
-              <ItemSeparator className="my-0" />
-              <Item>
-                <ItemMedia variant="icon">
-                  <GearIcon className="size-4" />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>Settings</ItemTitle>
-                  <ItemDescription>Workspace preferences</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <ArrowRightIcon className="size-4 text-muted-foreground" />
-                </ItemActions>
-              </Item>
-            </ItemGroup>
-          </Subsection>
-          <Subsection title="Empty state" className="flex-col items-stretch">
-            <Empty className="w-full border border-border-strong bg-card">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <FolderIcon />
-                </EmptyMedia>
-                <EmptyTitle>No projects yet</EmptyTitle>
-                <EmptyDescription>
-                  Create your first project to get started.
-                </EmptyDescription>
-              </EmptyHeader>
-              <EmptyContent>
-                <Button size="sm">
-                  <PlusIcon /> New project
-                </Button>
-              </EmptyContent>
-            </Empty>
-          </Subsection>
-        </div>
-      </div>
+      <Subsection title="Alerts" className="flex-col items-stretch gap-3">
+        <Alert role="status">
+          <InfoIcon />
+          <AlertTitle>Default</AlertTitle>
+          <AlertDescription>Card surface alert.</AlertDescription>
+        </Alert>
+        <Alert variant="success" role="status">
+          <CheckCircleIcon />
+          <AlertTitle>Verified</AlertTitle>
+          <AlertDescription>Contrast checks passed.</AlertDescription>
+        </Alert>
+        <Alert variant="warning" role="status">
+          <WarningIcon />
+          <AlertTitle>Review pending</AlertTitle>
+          <AlertDescription>2 deprecated aliases remain.</AlertDescription>
+        </Alert>
+        <Alert variant="info" role="status">
+          <InfoIcon />
+          <AlertTitle>Sync complete</AlertTitle>
+          <AlertDescription>Tokens resolved from source.</AlertDescription>
+        </Alert>
+        <Alert variant="destructive" role="status">
+          <WarningCircleIcon />
+          <AlertTitle>Build failed</AlertTitle>
+          <AlertDescription>Check token mapping.</AlertDescription>
+        </Alert>
+      </Subsection>
+      <Subsection title="List" className="flex-col items-stretch">
+        <ItemGroup className="gap-0 border border-border-strong bg-card">
+          <Item>
+            <ItemMedia variant="icon">
+              <TrayIcon className="size-4" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Inbox</ItemTitle>
+              <ItemDescription>12 unread messages</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Badge variant="neutral">12</Badge>
+            </ItemActions>
+          </Item>
+          <ItemSeparator className="my-0" />
+          <Item>
+            <ItemMedia variant="icon">
+              <GearIcon className="size-4" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Settings</ItemTitle>
+              <ItemDescription>Workspace preferences</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ArrowRightIcon className="size-4 text-muted-foreground" />
+            </ItemActions>
+          </Item>
+        </ItemGroup>
+      </Subsection>
+      <Subsection title="Empty state" className="flex-col items-stretch">
+        <Empty className="w-full border border-border-strong bg-card">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FolderIcon />
+            </EmptyMedia>
+            <EmptyTitle>No projects yet</EmptyTitle>
+            <EmptyDescription>
+              Create your first project to get started.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button size="sm">
+              <PlusIcon /> New project
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </Subsection>
     </Section>
   );
 }
