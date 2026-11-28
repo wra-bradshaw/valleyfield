@@ -20,6 +20,7 @@ Consult these guides before working on related tasks:
 - Prefer actual React components for reusable UI patterns. For one-off styling, use the utilities at the point of use instead of creating an `@apply` class.
 - Define reusable keyframes and animation tokens in the Tailwind `@theme`; never add global reduced-motion media queries. Use `motion-safe:`/`motion-reduce:` utilities or component-local motion preference logic.
 - Overline pre-titles are BANNED. Never write them.
+- Never add negative letter spacing that removes ligatures. Ligatures must always be active unless in extreme circumstances.
 
 # Spacing
 
