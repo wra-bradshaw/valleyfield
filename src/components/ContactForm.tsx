@@ -231,11 +231,11 @@ export default function ContactForm({
         </Field>
 
         <Field>
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <FieldLabel htmlFor="contact-guests">
               Give us a rough guest estimate
             </FieldLabel>
-            <span className="text-sm font-medium tabular-nums text-foreground">
+            <span className="text-sm font-medium whitespace-nowrap tabular-nums text-foreground">
               Around {guests} guests
             </span>
           </div>
