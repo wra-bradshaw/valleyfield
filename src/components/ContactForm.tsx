@@ -215,7 +215,8 @@ export default function ContactForm({
           <Textarea
             id="contact-details"
             name="details"
-            rows={5}
+            rows={10}
+            className="min-h-72"
             required
             disabled={submitting}
             value={details}
