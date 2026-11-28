@@ -4,26 +4,8 @@ import { logger as rootLogger, serializeError } from "@/lib/logger";
 
 export const prerender = false;
 
-interface EmailAddress {
-  email: string;
-  name?: string;
-}
-
-interface EmailSendPayload {
-  from: string | EmailAddress;
-  to: string | EmailAddress | Array<string | EmailAddress>;
-  replyTo?: string | EmailAddress;
-  subject: string;
-  text: string;
-  html?: string;
-}
-
-interface SendEmailBinding {
-  send(message: EmailSendPayload): Promise<void>;
-}
-
 interface ContactEnv {
-  EMAIL?: SendEmailBinding;
+  EMAIL?: SendEmail;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
@@ -281,28 +263,32 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const emailStart = performance.now();
   let enquiryDurationMs = 0;
   let confirmationDurationMs = 0;
+  let enquiryMessageId: string | undefined;
+  let confirmationMessageId: string | undefined;
 
   try {
-    await cfEnv.EMAIL.send({
+    const enquiryResult = await cfEnv.EMAIL.send({
       from: { name: "Valleyfield Enquiries", email: fromEmail },
-      to: [{ email: toEmail }],
+      to: toEmail,
       replyTo: { name, email },
       subject: `Valleyfield event enquiry from ${name}`,
       text: enquiryText,
       html: enquiryHtml,
     });
+    enquiryMessageId = enquiryResult?.messageId;
     enquiryDurationMs = Math.round(performance.now() - emailStart);
 
     step = "confirmation";
     const confirmStart = performance.now();
-    await cfEnv.EMAIL.send({
+    const confirmationResult = await cfEnv.EMAIL.send({
       from: { name: "Valleyfield", email: fromEmail },
-      to: [{ name, email }],
+      to: { name, email },
       replyTo: { name: "Valleyfield", email: toEmail },
       subject: "We have received your Valleyfield enquiry",
       text: confirmationText,
       html: confirmationHtml,
     });
+    confirmationMessageId = confirmationResult?.messageId;
     confirmationDurationMs = Math.round(performance.now() - confirmStart);
   } catch (error) {
     log.error("contact.email.send_failed", "Failed to send contact email", {
@@ -326,6 +312,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     guests,
     detailsLength: details.length,
     recipientDomain: getEmailDomain(email),
+    enquiryMessageId,
+    confirmationMessageId,
     enquiryDurationMs,
     confirmationDurationMs,
   });
