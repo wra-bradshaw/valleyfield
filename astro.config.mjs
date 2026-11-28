@@ -1,12 +1,25 @@
 // @ts-check
 
+import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import { rehypeResponsiveImages } from "./src/lib/rehype-responsive-images";
 
 export default defineConfig({
+  adapter: cloudflare({
+    imageService: "compile",
+  }),
+  session: false,
   integrations: [react()],
+  redirects: {
+    // Temporary redirects (302) for migrating from https://www.valleyfieldnewnorfolk.com.au
+    // Change status to 301 once the migration has been verified.
+    "/search": { status: 302, destination: "/" },
+    "/form-complete": { status: 302, destination: "/contact" },
+    "/post": { status: 302, destination: "/blog" },
+    "/post/[slug]": { status: 302, destination: "/blog/[slug]" },
+  },
   build: {
     inlineStylesheets: "always",
   },

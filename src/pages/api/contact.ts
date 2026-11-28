@@ -1,3 +1,8 @@
+import { env } from "cloudflare:workers";
+import type { APIRoute } from "astro";
+
+export const prerender = false;
+
 interface EmailAddress {
   email: string;
   name?: string;
@@ -16,12 +21,7 @@ interface SendEmailBinding {
   send(message: EmailSendPayload): Promise<void>;
 }
 
-interface AssetsBinding {
-  fetch(request: Request): Promise<Response>;
-}
-
-interface Env {
-  ASSETS: AssetsBinding;
+interface ContactEnv {
   EMAIL: SendEmailBinding;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
@@ -62,7 +62,9 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-async function handleContact(request: Request, env: Env): Promise<Response> {
+export const POST: APIRoute = async ({ request }) => {
+  const cfEnv = env as unknown as ContactEnv;
+
   let payload: ContactPayload;
   try {
     payload = (await request.json()) as ContactPayload;
@@ -83,7 +85,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
       ? payload.turnstileToken.trim()
       : "";
 
-  if (!env.TURNSTILE_SECRET_KEY) {
+  if (!cfEnv.TURNSTILE_SECRET_KEY) {
     console.error("TURNSTILE_SECRET_KEY is not configured.");
     return json(
       {
@@ -102,7 +104,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   const verifyBody = new URLSearchParams({
-    secret: env.TURNSTILE_SECRET_KEY,
+    secret: cfEnv.TURNSTILE_SECRET_KEY,
     response: turnstileToken,
   });
   const remoteIp = request.headers.get("CF-Connecting-IP");
@@ -159,9 +161,9 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     );
   }
 
-  const toEmail = env.CONTACT_TO_EMAIL ?? "will.bradshaw50@gmail.com";
+  const toEmail = cfEnv.CONTACT_TO_EMAIL ?? "will.bradshaw50@gmail.com";
   const fromEmail =
-    env.CONTACT_FROM_EMAIL ?? "enquiries@valleyfieldnewnorfolk.com.au";
+    cfEnv.CONTACT_FROM_EMAIL ?? "enquiries@valleyfieldnewnorfolk.com.au";
   const guestsLine =
     guests !== null ? `Around ${guests} guests` : "Not specified";
 
@@ -209,7 +211,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   ].join("\n");
 
   try {
-    await env.EMAIL.send({
+    await cfEnv.EMAIL.send({
       from: { name: "Valleyfield Enquiries", email: fromEmail },
       to: [{ email: toEmail }],
       replyTo: { name, email },
@@ -218,7 +220,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
       html: enquiryHtml,
     });
 
-    await env.EMAIL.send({
+    await cfEnv.EMAIL.send({
       from: { name: "Valleyfield", email: fromEmail },
       to: [{ name, email }],
       replyTo: { name: "Valleyfield", email: toEmail },
@@ -238,19 +240,6 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   return json({ ok: true });
-}
-
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (url.pathname === "/api/contact") {
-      if (request.method === "POST") {
-        return handleContact(request, env);
-      }
-      return json({ error: "Method not allowed." }, 405);
-    }
-
-    return env.ASSETS.fetch(request);
-  },
 };
+
+export const ALL: APIRoute = () => json({ error: "Method not allowed." }, 405);

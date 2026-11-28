@@ -14,17 +14,18 @@
     }
   },
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro check && astro build",
+    "dev": "wrangler types && astro dev",
+    "start": "wrangler types && astro dev",
+    "build": "wrangler types && astro check && astro build",
     "build:font": "python3 scripts/valleyfield-star.py --out src/assets/fonts",
     "lint": "biome check",
     "fix": "biome check --write",
-    "preview": "wrangler dev",
+    "preview": "wrangler types && astro preview",
     "deploy": "pnpm build && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/react": "^7.1.9",
     "@base-ui/react": "^1.9.0",

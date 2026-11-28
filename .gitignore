@@ -5,6 +5,7 @@ result
 .astro/
 .wrangler/
 .pnpm-store/
+worker-configuration.d.ts
 # Based on https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore
 
 # Logs
