@@ -23,11 +23,10 @@ export interface SendContactEmailsOptions {
 
 export interface SendContactEmailsResult {
   ok: true;
-  ownerMessageId?: string;
   confirmationMessageId?: string;
-  confirmationFailed?: boolean;
-  ownerDurationMs: number;
+  ownerMessageId?: string;
   confirmationDurationMs: number;
+  ownerDurationMs: number;
 }
 
 export function getEmailDomain(address: string): string | undefined {
@@ -100,54 +99,53 @@ export async function sendContactEnquiryEmails({
   const entityRefId = crypto.randomUUID();
   const sender = { name: SITE.name, email: fromEmail };
 
-  // Deliver the owner notification first so an enquiry is never silently lost
-  // while the guest is told to expect a reply.
-  const ownerStart = performance.now();
-  let ownerMessageId: string | undefined;
-  let ownerDurationMs = 0;
+  // Send the guest confirmation first so we have its Cloudflare-assigned
+  // Message-ID. Gmail only threads an owner's reply onto the guest's
+  // confirmation if the reply's References header contains the confirmation's
+  // own Message-ID (not a missing sibling parent).
+  const confirmationStart = performance.now();
+  let confirmationMessageId: string | undefined;
+  let confirmationDurationMs = 0;
 
   try {
-    const ownerResult = await emailBinding.send({
+    const confirmationResult = await emailBinding.send({
       from: sender,
-      to: toEmail,
-      replyTo: { name: headerName, email: enquiry.email },
+      to: { name: headerName, email: enquiry.email },
+      replyTo: sender,
       subject,
       headers: {
         "X-Entity-Ref-ID": entityRefId,
       },
-      text: ownerText,
-      html: ownerHtml,
+      text: confirmationText,
+      html: confirmationHtml,
     });
-    ownerMessageId = ownerResult?.messageId;
-    ownerDurationMs = Math.round(performance.now() - ownerStart);
+    confirmationMessageId = confirmationResult?.messageId;
+    confirmationDurationMs = Math.round(performance.now() - confirmationStart);
   } catch (error) {
     logger.error(
       "contact.email.send_failed",
-      "Failed to send owner enquiry email",
+      "Failed to send guest confirmation email",
       {
-        step: "owner",
+        step: "confirmation",
         fromEmail,
-        recipientDomain: getEmailDomain(toEmail),
-        durationMs: Math.round(performance.now() - ownerStart),
+        recipientDomain: getEmailDomain(enquiry.email),
+        durationMs: Math.round(performance.now() - confirmationStart),
         error: serializeError(error),
       },
     );
     return { ok: false };
   }
 
-  // Reference the owner notification Message-ID so when the owner replies to
-  // their notification, the reply shares the same thread root as the guest's
-  // confirmation email in Gmail and other RFC 5322 clients.
-  const threadMessageId = ownerMessageId
-    ? formatMessageId(ownerMessageId)
+  const threadMessageId = confirmationMessageId
+    ? formatMessageId(confirmationMessageId)
     : undefined;
 
-  const confirmationStart = performance.now();
+  const ownerStart = performance.now();
   try {
-    const confirmationResult = await emailBinding.send({
+    const ownerResult = await emailBinding.send({
       from: sender,
-      to: { name: headerName, email: enquiry.email },
-      replyTo: sender,
+      to: toEmail,
+      replyTo: { name: headerName, email: enquiry.email },
       subject,
       headers: {
         "X-Entity-Ref-ID": entityRefId,
@@ -158,38 +156,30 @@ export async function sendContactEnquiryEmails({
             }
           : {}),
       },
-      text: confirmationText,
-      html: confirmationHtml,
+      text: ownerText,
+      html: ownerHtml,
     });
 
     return {
       ok: true,
-      ownerMessageId,
-      confirmationMessageId: confirmationResult?.messageId,
-      ownerDurationMs,
-      confirmationDurationMs: Math.round(performance.now() - confirmationStart),
+      confirmationMessageId,
+      ownerMessageId: ownerResult?.messageId,
+      confirmationDurationMs,
+      ownerDurationMs: Math.round(performance.now() - ownerStart),
     };
   } catch (error) {
-    // Owner already received the enquiry; log loudly without forcing a retry
-    // that would send a duplicate enquiry to the owner's inbox.
     logger.error(
-      "contact.email.confirmation_failed",
-      "Owner enquiry delivered, but guest confirmation failed",
+      "contact.email.send_failed",
+      "Failed to send owner enquiry email",
       {
-        step: "confirmation",
+        step: "owner",
         fromEmail,
-        recipientDomain: getEmailDomain(enquiry.email),
-        ownerMessageId,
-        durationMs: Math.round(performance.now() - confirmationStart),
+        recipientDomain: getEmailDomain(toEmail),
+        confirmationMessageId,
+        durationMs: Math.round(performance.now() - ownerStart),
         error: serializeError(error),
       },
     );
-    return {
-      ok: true,
-      ownerMessageId,
-      confirmationFailed: true,
-      ownerDurationMs,
-      confirmationDurationMs: Math.round(performance.now() - confirmationStart),
-    };
+    return { ok: false };
   }
 }

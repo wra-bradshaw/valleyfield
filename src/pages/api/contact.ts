@@ -175,11 +175,10 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     guests: enquiry.guests,
     detailsLength: enquiry.details.length,
     recipientDomain: getEmailDomain(enquiry.email),
-    ownerMessageId: sendResult.ownerMessageId,
     confirmationMessageId: sendResult.confirmationMessageId,
-    confirmationFailed: sendResult.confirmationFailed ?? false,
-    ownerDurationMs: sendResult.ownerDurationMs,
+    ownerMessageId: sendResult.ownerMessageId,
     confirmationDurationMs: sendResult.confirmationDurationMs,
+    ownerDurationMs: sendResult.ownerDurationMs,
   });
 
   return jsonResponse<ContactApiResponse>({ ok: true });
