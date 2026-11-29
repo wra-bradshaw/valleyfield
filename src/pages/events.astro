@@ -1,43 +1,37 @@
 ---
-import { Picture } from "astro:assets";
+import downstairsImg from "@/assets/images/events-coach-house-downstairs.jpg";
+import upstairsImg from "@/assets/images/events-coach-house-upstairs.jpg";
+import Container from "@/components/Container.astro";
+import CreditLink from "@/components/CreditLink.astro";
+import Prose from "@/components/Prose.astro";
+import ProsePicture from "@/components/ProsePicture.astro";
+import { buttonVariants } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import { CREDITS } from "@/lib/credits";
+import { PROSE_IMAGE } from "@/lib/media";
+import { formatPageTitle } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import downstairsImg from "../assets/images/events-coach-house-downstairs.jpg";
-import upstairsImg from "../assets/images/events-coach-house-upstairs.jpg";
-import Container from "../components/Container.astro";
-import Prose from "../components/Prose.astro";
-import { buttonVariants } from "../components/ui/button";
-import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="Events — Valleyfield"
+  title={formatPageTitle("Events")}
   description="Book the historic Coach House and riverside garden at Valleyfield in New Norfolk, Tasmania for weddings and catered functions."
 >
   <Container size="editorial">
     <div class="flex flex-col gap-8">
       <Prose>
-        <Picture
+        <ProsePicture
           src={downstairsImg}
           alt="Downstairs Coach House with table setup"
-          formats={["avif", "webp"]}
-          fallbackFormat="jpeg"
-          quality={65}
-          width={768}
-          widths={[480, 640, 768, 1000]}
-          sizes="(max-width: 835px) 92vw, 768px"
+          quality={PROSE_IMAGE.defaultQuality}
           priority
-          pictureAttributes={{ class: "!mt-0" }}
+          pictureClass="!mt-0"
         />
 
-        <Picture
+        <ProsePicture
           src={upstairsImg}
           alt="Upstairs annex to Coach House"
-          formats={["avif", "webp"]}
-          fallbackFormat="jpeg"
-          quality={65}
-          width={768}
-          widths={[480, 640, 768, 999]}
-          sizes="(max-width: 835px) 92vw, 768px"
+          quality={PROSE_IMAGE.defaultQuality}
         />
 
         <h1>Events</h1>
@@ -55,30 +49,9 @@ import Layout from "../layouts/Layout.astro";
 
         <p class="text-sm text-muted-foreground">
           Photos on this page are by{" "}
-          <a
-            href="http://tanyachallice.com.au/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Tanya Challice
-          </a>
-          . Styling arranged by{" "}
-          <a
-            href="https://silverbeaneventstas.com.au/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Silver Bean Events Tasmania
-          </a>
-          . Bentwood chairs, cloths and tableware from{" "}
-          <a
-            href="https://salters.com.au/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Salters Hire
-          </a>
-          .
+          <CreditLink credit={CREDITS.tanyaChallice} />. Styling arranged by{" "}
+          <CreditLink credit={CREDITS.silverBeanEvents} />. Bentwood chairs,
+          cloths and tableware from <CreditLink credit={CREDITS.saltersHire} />.
         </p>
       </Prose>
 

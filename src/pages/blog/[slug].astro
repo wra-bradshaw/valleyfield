@@ -1,8 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
-import Container from "../../components/Container.astro";
-import Prose from "../../components/Prose.astro";
-import Layout from "../../layouts/Layout.astro";
+import Container from "@/components/Container.astro";
+import Prose from "@/components/Prose.astro";
+import Layout from "@/layouts/Layout.astro";
+import { formatLongDate, formatPageTitle } from "@/lib/site";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -14,16 +15,10 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-
-const dateFormatter = new Intl.DateTimeFormat("en-AU", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 ---
 
 <Layout
-  title={`${post.data.title} — Valleyfield`}
+  title={formatPageTitle(post.data.title)}
   description={post.data.description ??
     `${post.data.title} — from the Valleyfield blog.`}
   breadcrumbs={[
@@ -44,7 +39,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
           datetime={post.data.pubDate.toISOString()}
           class="text-sm text-muted-foreground"
         >
-          {dateFormatter.format(post.data.pubDate)}
+          {formatLongDate(post.data.pubDate)}
         </time>
       </header>
 

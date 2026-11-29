@@ -1,6 +1,7 @@
 // @ts-check
 
 import cloudflare from "@astrojs/cloudflare";
+import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
@@ -34,7 +35,9 @@ export default defineConfig({
     },
   },
   markdown: {
-    rehypePlugins: [rehypeResponsiveImages],
+    processor: unified({
+      rehypePlugins: [rehypeResponsiveImages],
+    }),
   },
   vite: {
     plugins: [tailwindcss()],

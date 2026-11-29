@@ -1,22 +1,21 @@
 ---
 import { Picture } from "astro:assets";
-import { getCollection } from "astro:content";
-import Container from "../../components/Container.astro";
-import Layout from "../../layouts/Layout.astro";
+import Container from "@/components/Container.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getSortedBlogPosts } from "@/lib/blog";
+import {
+  BLOG_COVER_IMAGE,
+  clampResponsiveWidths,
+  IMAGE_FALLBACK_FORMAT,
+  IMAGE_FORMATS,
+} from "@/lib/media";
+import { formatLongDate, formatPageTitle } from "@/lib/site";
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-const dateFormatter = new Intl.DateTimeFormat("en-AU", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+const posts = await getSortedBlogPosts();
 ---
 
 <Layout
-  title="Blog — Valleyfield"
+  title={formatPageTitle("Blog")}
   description="Notes from the garden, orchard, and historic buildings at Valleyfield in New Norfolk, Tasmania."
 >
   <Container size="editorial">
@@ -41,12 +40,15 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
                   <Picture
                     src={post.data.coverImage}
                     alt={post.data.coverAlt ?? post.data.title}
-                    formats={["avif", "webp"]}
-                    fallbackFormat="jpeg"
-                    width={960}
-                    height={720}
-                    widths={[480, 720, 960]}
-                    sizes="(max-width: 544px) calc(100vw - 40px), 496px"
+                    formats={[...IMAGE_FORMATS]}
+                    fallbackFormat={IMAGE_FALLBACK_FORMAT}
+                    width={BLOG_COVER_IMAGE.width}
+                    height={BLOG_COVER_IMAGE.height}
+                    widths={clampResponsiveWidths(
+                      BLOG_COVER_IMAGE.widths,
+                      post.data.coverImage.width,
+                    )}
+                    sizes={BLOG_COVER_IMAGE.sizes}
                     priority={index === 0}
                     loading={
                       index === 0 ? undefined : index === 1 ? "eager" : "lazy"
@@ -60,7 +62,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-AU", {
                   datetime={post.data.pubDate.toISOString()}
                   class="text-sm text-muted-foreground"
                 >
-                  {dateFormatter.format(post.data.pubDate)}
+                  {formatLongDate(post.data.pubDate)}
                 </time>
                 <h2 class="font-heading text-xl leading-snug font-semibold text-balance text-foreground motion-safe:transition-colors group-hover:text-primary group-hover:underline group-hover:underline-offset-4">
                   {post.data.title}

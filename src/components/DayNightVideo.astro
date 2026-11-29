@@ -1,6 +1,6 @@
 ---
-import { getImage } from "astro:assets";
-import dayNightPoster from "../assets/images/day-night-poster.avif";
+import { getDayNightPoster } from "@/lib/day-night-poster";
+import { DAY_NIGHT_VIDEO } from "@/lib/media";
 
 interface Props {
   class?: string;
@@ -8,9 +8,7 @@ interface Props {
 }
 
 const { class: className, poster: posterProp } = Astro.props;
-const poster =
-  posterProp ??
-  (await getImage({ src: dayNightPoster, width: 960, format: "webp" })).src;
+const poster = posterProp ?? (await getDayNightPoster()).src;
 ---
 
 <video
@@ -22,24 +20,21 @@ const poster =
   webkit-playsinline
   preload="metadata"
   poster={poster}
-  width="1440"
-  height="1080"
-  aria-label="Slow day-to-night time-lapse of the historic Valleyfield hop kiln and sandstone Coach House"
+  width={DAY_NIGHT_VIDEO.width}
+  height={DAY_NIGHT_VIDEO.height}
+  aria-label={DAY_NIGHT_VIDEO.label}
   class:list={[
     "block aspect-4/3 w-full bg-muted object-cover sm:relative sm:left-1/2 sm:w-[min(92vw,48rem)] sm:min-w-full sm:max-w-none sm:-translate-x-1/2",
     className,
   ]}
 >
-  <source
-    src="/video/day-night-1440.webm"
-    type='video/webm; codecs="av01.0.08M.08"'
-    media="(min-width: 768px)"
-  >
-  <source
-    src="/video/day-night-960.webm"
-    type='video/webm; codecs="av01.0.04M.08"'
-  >
-  <source src="/video/day-night-960.mp4" type="video/mp4">
+  {DAY_NIGHT_VIDEO.sources.map((source) => (
+    <source
+      src={source.src}
+      type={source.type}
+      media={"media" in source ? source.media : undefined}
+    />
+  ))}
 </video>
 
 <script>

@@ -1,11 +1,14 @@
 ---
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { clampResponsiveWidths, HERO_IMAGE } from "@/lib/media";
 
 /**
  * ProgressiveImage — responsive `<picture>` built on `astro:assets` (`avif`,
  * `webp`, `jpeg`) with optional portrait art direction.
  */
+type ImageFormat = "avif" | "webp" | "jpeg";
+
 interface QualityByFormat {
   avif?: number;
   webp?: number;
@@ -16,8 +19,8 @@ interface Props {
   src: ImageMetadata;
   portraitSrc?: ImageMetadata;
   alt: string;
-  widths?: number[];
-  portraitWidths?: number[];
+  widths?: readonly number[];
+  portraitWidths?: readonly number[];
   sizes?: string;
   quality?: number | QualityByFormat;
   class?: string;
@@ -29,71 +32,72 @@ const {
   src,
   portraitSrc,
   alt,
-  widths = [640, 1024, 1440, 1920],
-  portraitWidths = [480, 640, 768, 1080],
-  sizes = "100vw",
+  widths = HERO_IMAGE.defaultWidths,
+  portraitWidths = HERO_IMAGE.defaultPortraitWidths,
+  sizes = HERO_IMAGE.sizes,
   quality,
   class: className,
   imgClass,
   priority = false,
 } = Astro.props;
 
-const avifQuality = typeof quality === "number" ? quality : quality?.avif;
-const webpQuality = typeof quality === "number" ? quality : quality?.webp;
-const jpegQuality = typeof quality === "number" ? quality : quality?.jpeg;
-
-const portraitMedia = "(max-width: 640px) and (orientation: portrait)";
-const fallbackWidth = Math.min(
-  widths[Math.min(1, widths.length - 1)] ?? src.width,
-  src.width,
-);
-const portraitFallbackWidth = portraitSrc
-  ? Math.min(
-      portraitWidths[Math.min(1, portraitWidths.length - 1)] ??
-        portraitSrc.width,
-      portraitSrc.width,
-    )
+const resolvedWidths = clampResponsiveWidths(widths, src.width);
+const resolvedPortraitWidths = portraitSrc
+  ? clampResponsiveWidths(portraitWidths, portraitSrc.width)
   : undefined;
 
+function getFallbackWidth(widths: number[], naturalWidth: number): number {
+  return Math.min(
+    widths[Math.min(1, widths.length - 1)] ?? naturalWidth,
+    naturalWidth,
+  );
+}
+
+const fallbackWidth = getFallbackWidth(resolvedWidths, src.width);
+const portraitFallbackWidth =
+  portraitSrc && resolvedPortraitWidths
+    ? getFallbackWidth(resolvedPortraitWidths, portraitSrc.width)
+    : undefined;
+
+function getFormatQuality(format: ImageFormat): number | undefined {
+  return typeof quality === "number" ? quality : quality?.[format];
+}
+
+function buildVariant(
+  image: ImageMetadata,
+  width: number,
+  variantWidths: number[],
+  format: ImageFormat,
+) {
+  const formatQuality = getFormatQuality(format);
+  return getImage({
+    src: image,
+    width,
+    widths: variantWidths,
+    format,
+    ...(formatQuality !== undefined ? { quality: formatQuality } : {}),
+  });
+}
+
 const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
-  getImage({
-    src,
-    width: fallbackWidth,
-    widths,
-    format: "avif",
-    ...(avifQuality !== undefined ? { quality: avifQuality } : {}),
-  }),
-  getImage({
-    src,
-    width: fallbackWidth,
-    widths,
-    format: "webp",
-    ...(webpQuality !== undefined ? { quality: webpQuality } : {}),
-  }),
-  getImage({
-    src,
-    width: fallbackWidth,
-    widths,
-    format: "jpeg",
-    ...(jpegQuality !== undefined ? { quality: jpegQuality } : {}),
-  }),
-  portraitSrc
-    ? getImage({
-        src: portraitSrc,
-        width: portraitFallbackWidth,
-        widths: portraitWidths,
-        format: "avif",
-        ...(avifQuality !== undefined ? { quality: avifQuality } : {}),
-      })
+  buildVariant(src, fallbackWidth, resolvedWidths, "avif"),
+  buildVariant(src, fallbackWidth, resolvedWidths, "webp"),
+  buildVariant(src, fallbackWidth, resolvedWidths, "jpeg"),
+  portraitSrc && resolvedPortraitWidths && portraitFallbackWidth
+    ? buildVariant(
+        portraitSrc,
+        portraitFallbackWidth,
+        resolvedPortraitWidths,
+        "avif",
+      )
     : undefined,
-  portraitSrc
-    ? getImage({
-        src: portraitSrc,
-        width: portraitFallbackWidth,
-        widths: portraitWidths,
-        format: "webp",
-        ...(webpQuality !== undefined ? { quality: webpQuality } : {}),
-      })
+  portraitSrc && resolvedPortraitWidths && portraitFallbackWidth
+    ? buildVariant(
+        portraitSrc,
+        portraitFallbackWidth,
+        resolvedPortraitWidths,
+        "webp",
+      )
     : undefined,
 ]);
 ---
@@ -102,17 +106,17 @@ const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
   {portraitAvif && (
     <source
       type="image/avif"
-      media={portraitMedia}
+      media={HERO_IMAGE.portraitMedia}
       srcset={portraitAvif.srcSet.attribute}
-      sizes="100vw"
+      sizes={HERO_IMAGE.sizes}
     />
   )}
   {portraitWebp && (
     <source
       type="image/webp"
-      media={portraitMedia}
+      media={HERO_IMAGE.portraitMedia}
       srcset={portraitWebp.srcSet.attribute}
-      sizes="100vw"
+      sizes={HERO_IMAGE.sizes}
     />
   )}
   <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes}>

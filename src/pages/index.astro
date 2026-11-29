@@ -1,23 +1,26 @@
 ---
-import { Picture } from "astro:assets";
+import gardenHouseImg from "@/assets/images/garden-house.jpg";
+import heroLandscapeImg from "@/assets/images/hero-coach-house-landscape.jpg";
+import heroPortraitImg from "@/assets/images/hero-coach-house-portrait.jpg";
+import Container from "@/components/Container.astro";
+import ProgressiveImage from "@/components/ProgressiveImage.astro";
+import Prose from "@/components/Prose.astro";
+import ProsePicture from "@/components/ProsePicture.astro";
+import { buttonVariants } from "@/components/ui/button";
+import ValleyfieldName from "@/components/ValleyfieldName.astro";
+import Layout from "@/layouts/Layout.astro";
+import { HERO_IMAGE } from "@/lib/media";
+import { SITE, THEME_COLORS } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import gardenHouseImg from "../assets/images/garden-house.jpg";
-import heroLandscapeImg from "../assets/images/hero-coach-house-landscape.jpg";
-import heroPortraitImg from "../assets/images/hero-coach-house-portrait.jpg";
-import Container from "../components/Container.astro";
-import ProgressiveImage from "../components/ProgressiveImage.astro";
-import Prose from "../components/Prose.astro";
-import { buttonVariants } from "../components/ui/button";
-import ValleyfieldName from "../components/ValleyfieldName.astro";
-import Layout from "../layouts/Layout.astro";
 
-const heroGrainSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-0.7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
+const HERO_GRAIN_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-0.7'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-0.7'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")`;
+const HERO_TOP_FADE = `linear-gradient(to bottom, ${THEME_COLORS.heroSky} 0%, ${THEME_COLORS.heroSky} 14%, color-mix(in srgb, ${THEME_COLORS.heroSky} 72%, transparent) 45%, color-mix(in srgb, ${THEME_COLORS.heroSky} 22%, transparent) 78%, transparent 100%)`;
 ---
 
 <Layout
-  title="Valleyfield — New Norfolk, Tasmania"
+  title={`${SITE.name} — New Norfolk, Tasmania`}
   description="Valleyfield is a privately owned National Trust property and historic coach house event venue beside the Derwent River in New Norfolk, Tasmania."
-  themeColor="#80ace6"
+  themeColor={THEME_COLORS.heroSky}
 >
   <section
     slot="hero"
@@ -28,10 +31,10 @@ const heroGrainSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
       src={heroLandscapeImg}
       portraitSrc={heroPortraitImg}
       alt="The historic sandstone Coach House at Valleyfield with open timber doors, fire pits in the gravel courtyard, and climbing roses."
-      widths={[640, 1024, 1440, 1920, 2560, 3200]}
-      portraitWidths={[480, 768, 1080, 1440]}
-      sizes="100vw"
-      quality={{ avif: 65, webp: 84, jpeg: 86 }}
+      widths={HERO_IMAGE.widths}
+      portraitWidths={HERO_IMAGE.portraitWidths}
+      sizes={HERO_IMAGE.sizes}
+      quality={HERO_IMAGE.quality}
       priority
       class="block h-full w-full bg-muted"
       imgClass="block h-full w-full object-cover object-[50%_26%] sm:object-[50%_28%]"
@@ -40,15 +43,14 @@ const heroGrainSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 bg-repeat bg-size-[112px_112px] opacity-35 mix-blend-overlay sm:bg-size-[240px_240px]"
       style={{
-        backgroundImage: heroGrainSvg,
+        backgroundImage: HERO_GRAIN_SVG,
       }}
     />
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 top-0 h-11 sm:hidden"
       style={{
-        backgroundImage:
-          "linear-gradient(to bottom, #80ace6 0%, #80ace6 14%, rgb(128 172 230 / 0.72) 45%, rgb(128 172 230 / 0.22) 78%, transparent 100%)",
+        backgroundImage: HERO_TOP_FADE,
       }}
     />
   </section>
@@ -81,14 +83,9 @@ const heroGrainSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
           land, which they ran as an inn.
         </p>
 
-        <Picture
+        <ProsePicture
           src={gardenHouseImg}
           alt="The historic sandstone outbuilding and hop kiln at Valleyfield framed by tall established trees and green lawn."
-          formats={["avif", "webp"]}
-          fallbackFormat="jpeg"
-          width={768}
-          widths={[480, 640, 768, 1200, 1536]}
-          sizes="(max-width: 835px) 92vw, 768px"
         />
 
         <p>

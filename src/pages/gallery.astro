@@ -1,23 +1,25 @@
 ---
-import { Picture } from "astro:assets";
-import img01 from "../assets/images/gallery/01.jpg";
-import img02 from "../assets/images/gallery/02.jpg";
-import img03 from "../assets/images/gallery/03.jpg";
-import img04 from "../assets/images/gallery/04.jpg";
-import img05 from "../assets/images/gallery/05.jpg";
-import img06 from "../assets/images/gallery/06.jpg";
-import img07 from "../assets/images/gallery/07.jpg";
-import img08 from "../assets/images/gallery/08.jpg";
-import img09 from "../assets/images/gallery/09.jpg";
-import Container from "../components/Container.astro";
-import Prose from "../components/Prose.astro";
-import Layout from "../layouts/Layout.astro";
+import img01 from "@/assets/images/gallery/01.jpg";
+import img02 from "@/assets/images/gallery/02.jpg";
+import img03 from "@/assets/images/gallery/03.jpg";
+import img04 from "@/assets/images/gallery/04.jpg";
+import img05 from "@/assets/images/gallery/05.jpg";
+import img06 from "@/assets/images/gallery/06.jpg";
+import img07 from "@/assets/images/gallery/07.jpg";
+import img08 from "@/assets/images/gallery/08.jpg";
+import img09 from "@/assets/images/gallery/09.jpg";
+import Container from "@/components/Container.astro";
+import CreditLink from "@/components/CreditLink.astro";
+import Prose from "@/components/Prose.astro";
+import ProsePicture from "@/components/ProsePicture.astro";
+import Layout from "@/layouts/Layout.astro";
+import { CREDITS, type ExternalCredit } from "@/lib/credits";
+import { formatPageTitle } from "@/lib/site";
 
 interface GalleryItem {
   src: ImageMetadata;
   alt: string;
-  creditName?: string;
-  creditUrl?: string;
+  credit?: ExternalCredit;
 }
 
 const galleryItems: GalleryItem[] = [
@@ -28,8 +30,7 @@ const galleryItems: GalleryItem[] = [
   {
     src: img03,
     alt: "Coach House reception setup at Valleyfield",
-    creditName: "Tanya Challice",
-    creditUrl: "http://tanyachallice.com.au/",
+    credit: CREDITS.tanyaChallice,
   },
   {
     src: img01,
@@ -38,8 +39,7 @@ const galleryItems: GalleryItem[] = [
   {
     src: img02,
     alt: "Wedding styling and floral arrangement at Valleyfield",
-    creditName: "Tanya Challice",
-    creditUrl: "http://tanyachallice.com.au/",
+    credit: CREDITS.tanyaChallice,
   },
   {
     src: img04,
@@ -52,26 +52,23 @@ const galleryItems: GalleryItem[] = [
   {
     src: img07,
     alt: "Wedding celebration in the gardens at Valleyfield",
-    creditName: "Cassie Sullivan",
-    creditUrl: "http://www.cassiesullivanweddings.com/",
+    credit: CREDITS.cassieSullivan,
   },
   {
     src: img08,
     alt: "Wedding portrait at Valleyfield",
-    creditName: "Cassie Sullivan",
-    creditUrl: "http://www.cassiesullivanweddings.com/",
+    credit: CREDITS.cassieSullivan,
   },
   {
     src: img09,
     alt: "Wedding ceremony and grounds at Valleyfield",
-    creditName: "Cassie Sullivan",
-    creditUrl: "http://www.cassiesullivanweddings.com/",
+    credit: CREDITS.cassieSullivan,
   },
 ];
 ---
 
 <Layout
-  title="Gallery — Valleyfield"
+  title={formatPageTitle("Gallery")}
   description="Photographs of the historic house, Coach House, gardens, and weddings at Valleyfield in New Norfolk, Tasmania."
 >
   <Container size="editorial">
@@ -82,27 +79,15 @@ const galleryItems: GalleryItem[] = [
 
         {galleryItems.map((item, index) => (
           <figure class="m-0 flex flex-col gap-2">
-            <Picture
+            <ProsePicture
               src={item.src}
               alt={item.alt}
-              formats={["avif", "webp"]}
-              fallbackFormat="jpeg"
-              width={768}
-              widths={[480, 640, 768, 1200, 1536]}
-              sizes="(max-width: 835px) 92vw, 768px"
               priority={index === 0}
-              pictureAttributes={{ class: "!my-0" }}
+              pictureClass="!my-0"
             />
-            {item.creditName && item.creditUrl && (
+            {item.credit && (
               <figcaption class="m-0 text-center text-sm text-muted-foreground">
-                Photo by{" "}
-                <a
-                  href={item.creditUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.creditName}
-                </a>
+                Photo by <CreditLink credit={item.credit} />
               </figcaption>
             )}
           </figure>

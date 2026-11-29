@@ -1,29 +1,26 @@
 ---
-import { Picture } from "astro:assets";
-import houseImg from "../assets/images/about-house-through-shrubbery.jpg";
-import Container from "../components/Container.astro";
-import Prose from "../components/Prose.astro";
-import ValleyfieldName from "../components/ValleyfieldName.astro";
-import Layout from "../layouts/Layout.astro";
+import houseImg from "@/assets/images/about-house-through-shrubbery.jpg";
+import Container from "@/components/Container.astro";
+import Prose from "@/components/Prose.astro";
+import ProsePicture from "@/components/ProsePicture.astro";
+import ValleyfieldName from "@/components/ValleyfieldName.astro";
+import Layout from "@/layouts/Layout.astro";
+import { PROSE_IMAGE } from "@/lib/media";
+import { formatPageTitle } from "@/lib/site";
 ---
 
 <Layout
-  title="About — Valleyfield"
+  title={formatPageTitle("About")}
   description="The history of Valleyfield in New Norfolk, Tasmania, from the 1813 land grant to William and Mary Abel to the present day."
 >
   <Container size="editorial">
     <Prose>
-      <Picture
+      <ProsePicture
         src={houseImg}
         alt="Valleyfield house seen through the garden shrubbery"
-        formats={["avif", "webp"]}
-        fallbackFormat="jpeg"
-        quality={65}
-        width={768}
-        widths={[480, 640, 768, 1200]}
-        sizes="(max-width: 835px) 92vw, 768px"
+        quality={PROSE_IMAGE.defaultQuality}
         priority
-        pictureAttributes={{ class: "!mt-0" }}
+        pictureClass="!mt-0"
       />
 
       <h1>About <ValleyfieldName /></h1>
