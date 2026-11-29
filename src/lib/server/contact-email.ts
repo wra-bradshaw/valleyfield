@@ -35,6 +35,14 @@ export function getEmailDomain(address: string): string | undefined {
   return atIndex > -1 ? address.slice(atIndex + 1).toLowerCase() : undefined;
 }
 
+export function formatMessageId(messageId: string): string | undefined {
+  const trimmed = messageId.trim();
+  if (!trimmed) return undefined;
+  return trimmed.startsWith("<") && trimmed.endsWith(">")
+    ? trimmed
+    : `<${trimmed}>`;
+}
+
 // biome-ignore lint/suspicious/noControlCharactersInRegex: intentionally stripping ASCII control chars from email headers
 const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]+/g;
 
@@ -127,6 +135,13 @@ export async function sendContactEnquiryEmails({
     return { ok: false };
   }
 
+  // Reference the owner notification Message-ID so when the owner replies to
+  // their notification, the reply shares the same thread root as the guest's
+  // confirmation email in Gmail and other RFC 5322 clients.
+  const threadMessageId = ownerMessageId
+    ? formatMessageId(ownerMessageId)
+    : undefined;
+
   const confirmationStart = performance.now();
   try {
     const confirmationResult = await emailBinding.send({
@@ -136,6 +151,12 @@ export async function sendContactEnquiryEmails({
       subject,
       headers: {
         "X-Entity-Ref-ID": entityRefId,
+        ...(threadMessageId
+          ? {
+              "In-Reply-To": threadMessageId,
+              References: threadMessageId,
+            }
+          : {}),
       },
       text: confirmationText,
       html: confirmationHtml,
