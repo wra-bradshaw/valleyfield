@@ -1,13 +1,11 @@
 import contactConfirmationTemplate from "@/emails/.generated/contact-confirmation.html?raw";
-import contactOwnerTemplate from "@/emails/.generated/contact-owner.html?raw";
 import {
   formatGuestEstimate,
   type SanitizedContactEnquiry,
 } from "@/lib/contact";
 import {
+  formatContactConfirmationHtml,
   formatContactConfirmationText,
-  formatContactEmailHtml,
-  formatContactOwnerText,
 } from "@/lib/email-template";
 import { type Logger, serializeError } from "@/lib/logger";
 import { SITE } from "@/lib/site";
@@ -58,37 +56,27 @@ export async function sendContactEnquiryEmails({
   logger,
 }: SendContactEmailsOptions): Promise<SendContactEmailsResult | { ok: false }> {
   const guestsLine = formatGuestEstimate(enquiry.guests);
-  const ownerText = formatContactOwnerText({
-    name: enquiry.name,
-    email: enquiry.email,
-    guestsLine,
-    details: enquiry.details,
-  });
   const confirmationText = formatContactConfirmationText({
     name: enquiry.name,
     guestsLine,
     details: enquiry.details,
   });
 
-  let ownerHtml: string;
   let confirmationHtml: string;
   try {
-    const templateValues = {
-      name: enquiry.name,
-      email: enquiry.email,
-      guestsLine,
-      details: enquiry.details,
-      siteUrl,
-    };
-    ownerHtml = formatContactEmailHtml(contactOwnerTemplate, templateValues);
-    confirmationHtml = formatContactEmailHtml(
+    confirmationHtml = formatContactConfirmationHtml(
       contactConfirmationTemplate,
-      templateValues,
+      {
+        name: enquiry.name,
+        guestsLine,
+        details: enquiry.details,
+        siteUrl,
+      },
     );
   } catch (error) {
     logger.error(
       "contact.email.render_failed",
-      "Failed to format contact emails",
+      "Failed to format contact confirmation email",
       { error: serializeError(error) },
     );
     return { ok: false };
@@ -99,26 +87,39 @@ export async function sendContactEnquiryEmails({
   const entityRefId = crypto.randomUUID();
   const sender = { name: SITE.name, email: fromEmail };
 
+  const buildEmail = (overrides: {
+    to: string | { name: string; email: string };
+    replyTo: { name: string; email: string };
+    extraHeaders?: Record<string, string>;
+  }) => ({
+    from: sender,
+    to: overrides.to,
+    replyTo: overrides.replyTo,
+    subject,
+    headers: {
+      "X-Entity-Ref-ID": entityRefId,
+      ...overrides.extraHeaders,
+    },
+    text: confirmationText,
+    html: confirmationHtml,
+  });
+
   // Send the guest confirmation first so we have its Cloudflare-assigned
   // Message-ID. Gmail only threads an owner's reply onto the guest's
   // confirmation if the reply's References header contains the confirmation's
-  // own Message-ID (not a missing sibling parent).
+  // own Message-ID, and only auto-collapses the quoted copy when both emails
+  // share the same body.
   const confirmationStart = performance.now();
   let confirmationMessageId: string | undefined;
   let confirmationDurationMs = 0;
 
   try {
-    const confirmationResult = await emailBinding.send({
-      from: sender,
-      to: { name: headerName, email: enquiry.email },
-      replyTo: sender,
-      subject,
-      headers: {
-        "X-Entity-Ref-ID": entityRefId,
-      },
-      text: confirmationText,
-      html: confirmationHtml,
-    });
+    const confirmationResult = await emailBinding.send(
+      buildEmail({
+        to: { name: headerName, email: enquiry.email },
+        replyTo: sender,
+      }),
+    );
     confirmationMessageId = confirmationResult?.messageId;
     confirmationDurationMs = Math.round(performance.now() - confirmationStart);
   } catch (error) {
@@ -142,23 +143,18 @@ export async function sendContactEnquiryEmails({
 
   const ownerStart = performance.now();
   try {
-    const ownerResult = await emailBinding.send({
-      from: sender,
-      to: toEmail,
-      replyTo: { name: headerName, email: enquiry.email },
-      subject,
-      headers: {
-        "X-Entity-Ref-ID": entityRefId,
-        ...(threadMessageId
+    const ownerResult = await emailBinding.send(
+      buildEmail({
+        to: toEmail,
+        replyTo: { name: headerName, email: enquiry.email },
+        extraHeaders: threadMessageId
           ? {
               "In-Reply-To": threadMessageId,
               References: threadMessageId,
             }
-          : {}),
-      },
-      text: ownerText,
-      html: ownerHtml,
-    });
+          : undefined,
+      }),
+    );
 
     return {
       ok: true,
