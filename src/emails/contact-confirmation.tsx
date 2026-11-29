@@ -1,53 +1,30 @@
 import { Heading, Hr, Section, Text } from "react-email";
-import { formatAppointmentNotice, SITE } from "../lib/site";
+import { CONFIRMATION_COPY, EMAIL_PLACEHOLDERS } from "../lib/email-template";
+import { SITE } from "../lib/site";
 import { ValleyfieldEmailLayout } from "./layout";
 import { EMAIL_COLORS } from "./theme";
 
 export interface ContactConfirmationEmailProps {
-  name: string;
-  guestsLine: string;
-  details: string;
+  name?: string;
+  guestsLine?: string;
+  details?: string;
   siteUrl?: string;
-}
-
-const CONFIRMATION_LEAD = `This email is to confirm your enquiry about hosting an event at ${SITE.name}.`;
-const CONFIRMATION_FOLLOWUP =
-  "Thank you for getting in touch. You can expect a response in the coming weeks.";
-const GUEST_ESTIMATE_LABEL = "Rough guest estimate";
-
-export function formatContactConfirmationText({
-  name,
-  guestsLine,
-  details,
-}: Pick<
-  ContactConfirmationEmailProps,
-  "name" | "guestsLine" | "details"
->): string {
-  return [
-    `Hi ${name},`,
-    "",
-    CONFIRMATION_LEAD,
-    CONFIRMATION_FOLLOWUP,
-    "",
-    "Summary of your enquiry:",
-    `${GUEST_ESTIMATE_LABEL}: ${guestsLine}`,
-    "",
-    details,
-    "",
-    SITE.name,
-    SITE.address,
-    formatAppointmentNotice(),
-  ].join("\n");
+  year?: number | string;
 }
 
 export function ContactConfirmationEmail({
-  name,
-  guestsLine,
-  details,
-  siteUrl,
+  name = EMAIL_PLACEHOLDERS.name,
+  guestsLine = EMAIL_PLACEHOLDERS.guestsLine,
+  details = EMAIL_PLACEHOLDERS.details,
+  siteUrl = EMAIL_PLACEHOLDERS.siteUrl,
+  year = EMAIL_PLACEHOLDERS.year,
 }: ContactConfirmationEmailProps) {
   return (
-    <ValleyfieldEmailLayout preview={CONFIRMATION_LEAD} siteUrl={siteUrl}>
+    <ValleyfieldEmailLayout
+      preview={CONFIRMATION_COPY.lead}
+      siteUrl={siteUrl}
+      year={year}
+    >
       <Heading
         as="h1"
         className="mx-0 mt-0 mb-5 text-[24px] font-normal leading-[32px] text-foreground"
@@ -60,12 +37,12 @@ export function ContactConfirmationEmail({
       </Text>
 
       <Text className="mx-0 mt-0 mb-6 text-[16px] leading-[26px] text-foreground">
-        {CONFIRMATION_LEAD} {CONFIRMATION_FOLLOWUP}
+        {CONFIRMATION_COPY.lead} {CONFIRMATION_COPY.followup}
       </Text>
 
       <Section className="mb-6 border border-solid border-border bg-background p-4">
         <Text className="mx-0 mt-0 mb-1 text-[13px] font-semibold leading-[20px] text-muted-foreground">
-          {GUEST_ESTIMATE_LABEL}
+          {CONFIRMATION_COPY.guestEstimateLabel}
         </Text>
         <Text className="m-0 text-[15px] leading-[24px] text-foreground">
           {guestsLine}
@@ -92,6 +69,8 @@ ContactConfirmationEmail.PreviewProps = {
   guestsLine: "Around 90 guests",
   details:
     "We are hoping to host a late autumn garden wedding in May next year, with ceremony on the lawn and dinner in the Coach House.\n\nWe would love to arrange a visit to see the grounds.",
+  siteUrl: SITE.defaultUrl,
+  year: new Date().getFullYear(),
 } satisfies ContactConfirmationEmailProps;
 
 export default ContactConfirmationEmail;

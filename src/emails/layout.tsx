@@ -11,21 +11,23 @@ import {
   Tailwind,
   Text,
 } from "react-email";
+import { EMAIL_PLACEHOLDERS } from "../lib/email-template";
 import { SITE } from "../lib/site";
 import { EMAIL_WORDMARK, emailTailwindConfig } from "./theme";
 
 export interface ValleyfieldEmailLayoutProps {
   preview: string;
   siteUrl?: string;
+  year?: number | string;
   children: ReactNode;
 }
 
 export function ValleyfieldEmailLayout({
   preview,
-  siteUrl = SITE.defaultUrl,
+  siteUrl = EMAIL_PLACEHOLDERS.siteUrl,
+  year = EMAIL_PLACEHOLDERS.year,
   children,
 }: ValleyfieldEmailLayoutProps) {
-  const year = new Date().getFullYear();
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
   const wordmarkImgUrl = `${normalizedSiteUrl}${EMAIL_WORDMARK.path}`;
   const displayHost = new URL(normalizedSiteUrl).host;

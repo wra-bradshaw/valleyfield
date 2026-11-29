@@ -1,13 +1,12 @@
-import { createElement } from "react";
-import { render } from "react-email";
-import {
-  ContactConfirmationEmail,
-  formatContactConfirmationText,
-} from "@/emails/contact-confirmation";
+import contactConfirmationTemplate from "@/emails/.generated/contact-confirmation.html?raw";
 import {
   formatGuestEstimate,
   type SanitizedContactEnquiry,
 } from "@/lib/contact";
+import {
+  formatContactConfirmationHtml,
+  formatContactConfirmationText,
+} from "@/lib/email-template";
 import { type Logger, serializeError } from "@/lib/logger";
 import { SITE } from "@/lib/site";
 
@@ -74,18 +73,19 @@ export async function sendContactEnquiryEmails({
 
   let confirmationHtml: string;
   try {
-    confirmationHtml = await render(
-      createElement(ContactConfirmationEmail, {
+    confirmationHtml = formatContactConfirmationHtml(
+      contactConfirmationTemplate,
+      {
         name: enquiry.name,
         guestsLine,
         details: enquiry.details,
         siteUrl,
-      }),
+      },
     );
   } catch (error) {
     logger.error(
       "contact.email.render_failed",
-      "Failed to render contact confirmation email",
+      "Failed to format contact confirmation email",
       { error: serializeError(error) },
     );
     return { ok: false };

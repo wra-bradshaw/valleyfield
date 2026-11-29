@@ -14,15 +14,16 @@
     }
   },
   "scripts": {
-    "dev": "wrangler types && astro dev",
-    "start": "wrangler types && astro dev",
-    "build": "wrangler types && astro check && astro build",
+    "dev": "wrangler types && pnpm build:emails && astro dev",
+    "start": "wrangler types && pnpm build:emails && astro dev",
+    "build": "wrangler types && pnpm build:emails && astro check && astro build",
+    "build:emails": "email export --dir src/emails --outDir src/emails/.generated --silent",
     "build:font": "python3 scripts/valleyfield-star.py --out src/assets/fonts",
     "email:dev": "email dev --dir src/emails",
     "lint": "biome check",
     "fix": "biome check --write",
     "test": "node --test 'src/**/*.test.ts'",
-    "preview": "wrangler types && astro preview",
+    "preview": "wrangler types && pnpm build:emails && astro preview",
     "deploy": "pnpm build && wrangler deploy",
     "astro": "astro"
   },

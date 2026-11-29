@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!src/components/ui",
+      "!src/emails/.generated",
       "!src/hooks/use-highlighted-code.ts",
       "!src/hooks/use-media-query.ts",
       "!src/hooks/use-mobile.ts",

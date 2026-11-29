@@ -1,4 +1,4 @@
-import { type HexColor, PALETTE } from "./palette";
+import { type HexColor, PALETTE } from "./palette.ts";
 
 export interface NavItem {
   readonly href: string;
