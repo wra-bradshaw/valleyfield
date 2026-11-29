@@ -22,7 +22,7 @@ export default defineConfig({
     "/post/[slug]": { status: 302, destination: "/blog/[slug]" },
   },
   build: {
-    inlineStylesheets: "always",
+    inlineStylesheets: "auto",
   },
   image: {
     service: {
