@@ -1,16 +1,8 @@
 ---
-import Container from "./Container.astro";
+import Container from "@/components/Container.astro";
+import { SITE } from "@/lib/site";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
-
-const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/events", label: "Events" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
-  { href: "/gallery", label: "Gallery" },
-  { href: "/contact", label: "Contact" },
-];
 
 function isActive(href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -23,7 +15,7 @@ function isActive(href: string): boolean {
     <ul
       class="no-scrollbar scroll-fade-x flex flex-nowrap items-center justify-between gap-x-2 overflow-x-auto overscroll-x-contain text-sm sm:justify-start sm:gap-x-4 sm:py-1 sm:text-base"
     >
-      {navItems.map((item) => {
+      {SITE.navItems.map((item) => {
         const active = isActive(item.href);
         const href =
           item.href === "/" && pathname === "/" ? "#welcome" : item.href;

@@ -1,4 +1,6 @@
 ---
+import { SITE } from "@/lib/site";
+
 /**
  * ValleyfieldStar — the valleyfield star glyph, set in the companion
  * "Valleyfield Star" face (U+2734, with a U+E001 PUA alias) so it inherits
@@ -13,10 +15,13 @@
 interface Props {
   class?: string;
   label?: string;
+  leadingSpace?: boolean;
 }
 
-const { class: className = "", label } = Astro.props;
-const char = "✴";
+const { class: className = "", label, leadingSpace = false } = Astro.props;
+const text = leadingSpace
+  ? `${SITE.starNarrowSpace}${SITE.starGlyph}`
+  : SITE.starGlyph;
 ---
 
 {label ? (
@@ -25,10 +30,10 @@ const char = "✴";
     aria-label={label}
     class:list={["font-star not-italic", className]}
   >
-    {char}
+    {text}
   </span>
 ) : (
   <span aria-hidden="true" class:list={["font-star not-italic", className]}>
-    {char}
+    {text}
   </span>
 )}

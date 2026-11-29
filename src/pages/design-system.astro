@@ -1,11 +1,12 @@
 ---
-import DesignSystemShowcase from "../components/design-system-showcase.tsx";
-import LayoutShell from "../layouts/LayoutShell.astro";
-import "../styles/design-system.css";
+import DesignSystemShowcase from "@/components/design-system-showcase.tsx";
+import LayoutShell from "@/layouts/LayoutShell.astro";
+import { SITE } from "@/lib/site";
+import "@/styles/design-system.css";
 ---
 
 <LayoutShell
-  title="Valleyfield UI — Design System"
+  title={`${SITE.name} UI — Design System`}
   description="Complete Valleyfield design system tokens, typography, layout rhythm, and Base UI components."
   noIndex
 >

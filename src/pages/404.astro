@@ -1,13 +1,14 @@
 ---
+import Container from "@/components/Container.astro";
+import Prose from "@/components/Prose.astro";
+import { buttonVariants } from "@/components/ui/button";
+import Layout from "@/layouts/Layout.astro";
+import { formatPageTitle } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import Container from "../components/Container.astro";
-import Prose from "../components/Prose.astro";
-import { buttonVariants } from "../components/ui/button";
-import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="Page not found — Valleyfield"
+  title={formatPageTitle("Page not found")}
   description="The page you requested could not be found."
   breadcrumbs={[{ label: "Home", href: "/" }, { label: "Page not found" }]}
   noIndex

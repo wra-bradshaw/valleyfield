@@ -1,0 +1,45 @@
+export interface NavItem {
+  readonly href: string;
+  readonly label: string;
+}
+
+export const SITE = {
+  name: "Valleyfield",
+  serviceName: "valleyfield",
+  starGlyph: "✴",
+  starNarrowSpace: "\u202F",
+  address: "120 Hamilton Road, New Norfolk, Tasmania, Australia 7140",
+  appointmentNotice: "Visits by appointment only.",
+  defaultDescription:
+    "Valleyfield is a historic privately owned property and event venue in New Norfolk, Tasmania.",
+  defaultUrl: "https://valleyfieldnewnorfolk.com.au",
+  locale: "en-AU",
+  navItems: [
+    { href: "/", label: "Home" },
+    { href: "/events", label: "Events" },
+    { href: "/about", label: "About" },
+    { href: "/blog", label: "Blog" },
+    { href: "/gallery", label: "Gallery" },
+    { href: "/contact", label: "Contact" },
+  ] as readonly NavItem[],
+} as const;
+
+export const THEME_COLORS = {
+  background: "#f5faf5",
+  heroSky: "#80ace6",
+  heroScrollThresholdPx: 48,
+} as const;
+
+const longDateFormatter = new Intl.DateTimeFormat(SITE.locale, {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export function formatLongDate(date: Date): string {
+  return longDateFormatter.format(date);
+}
+
+export function formatPageTitle(pageTitle?: string): string {
+  return pageTitle ? `${pageTitle} — ${SITE.name}` : SITE.name;
+}

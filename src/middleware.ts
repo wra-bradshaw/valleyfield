@@ -1,5 +1,31 @@
 import { defineMiddleware } from "astro:middleware";
-import { logger, serializeError } from "@/lib/logger";
+import { HTTP_STATUS } from "@/lib/http";
+import {
+  type Logger,
+  type LogLevel,
+  logger,
+  serializeError,
+} from "@/lib/logger";
+
+function statusToLogLevel(status: number): LogLevel {
+  if (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) return "error";
+  if (status >= HTTP_STATUS.BAD_REQUEST) return "warn";
+  return "info";
+}
+
+function logHttpRequest(
+  requestLogger: Logger,
+  method: string,
+  pathname: string,
+  status: number,
+  durationMs: number,
+): void {
+  const level = statusToLogLevel(status);
+  requestLogger[level]("http.request", `${method} ${pathname} -> ${status}`, {
+    status,
+    durationMs,
+  });
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request, url, isPrerendered } = context;
@@ -27,32 +53,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   try {
     const response = await next();
     const durationMs = Math.round(performance.now() - startedAt);
-
-    const fields = {
-      status: response.status,
+    logHttpRequest(
+      requestLogger,
+      request.method,
+      url.pathname,
+      response.status,
       durationMs,
-    };
-
-    if (response.status >= 500) {
-      requestLogger.error(
-        "http.request",
-        `${request.method} ${url.pathname} -> ${response.status}`,
-        fields,
-      );
-    } else if (response.status >= 400) {
-      requestLogger.warn(
-        "http.request",
-        `${request.method} ${url.pathname} -> ${response.status}`,
-        fields,
-      );
-    } else {
-      requestLogger.info(
-        "http.request",
-        `${request.method} ${url.pathname} -> ${response.status}`,
-        fields,
-      );
-    }
-
+    );
     return response;
   } catch (error) {
     const durationMs = Math.round(performance.now() - startedAt);

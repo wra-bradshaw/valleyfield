@@ -1,6 +1,7 @@
 ---
-import Container from "./Container.astro";
-import ValleyfieldName from "./ValleyfieldName.astro";
+import Container from "@/components/Container.astro";
+import ValleyfieldName from "@/components/ValleyfieldName.astro";
+import { SITE } from "@/lib/site";
 
 const year = new Date().getFullYear();
 ---
@@ -12,7 +13,7 @@ const year = new Date().getFullYear();
     >
       <p>
         <ValleyfieldName /><br>
-        120 Hamilton Road, New Norfolk, Tasmania, Australia 7140
+        {SITE.address}
       </p>
       <p>
         Visits by{" "}
@@ -24,7 +25,7 @@ const year = new Date().getFullYear();
         </a>{" "}
         only.
       </p>
-      <p>&copy; {year} Valleyfield</p>
+      <p>&copy; {year} {SITE.name}</p>
     </div>
   </Container>
 </footer>

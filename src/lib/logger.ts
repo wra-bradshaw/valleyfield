@@ -1,3 +1,5 @@
+import { SITE } from "./site";
+
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
 export type LogFields = Record<string, unknown>;
@@ -125,20 +127,7 @@ export function createLogger(bindings: LogFields = {}): Logger {
       ...normalizeFields(fields),
     };
 
-    switch (level) {
-      case "debug":
-        console.debug(entry);
-        break;
-      case "info":
-        console.info(entry);
-        break;
-      case "warn":
-        console.warn(entry);
-        break;
-      case "error":
-        console.error(entry);
-        break;
-    }
+    console[level](entry);
   }
 
   return {
@@ -151,4 +140,4 @@ export function createLogger(bindings: LogFields = {}): Logger {
   };
 }
 
-export const logger = createLogger({ service: "valleyfield" });
+export const logger = createLogger({ service: SITE.serviceName });

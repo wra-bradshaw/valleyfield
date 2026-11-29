@@ -1,6 +1,7 @@
 import { Container } from "@/components/ui/container";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE } from "@/lib/site";
 import { ButtonsSection } from "./design-system/buttons-section";
 import { CardsSection } from "./design-system/cards-section";
 import { DataSection } from "./design-system/data-section";
@@ -31,9 +32,10 @@ export default function DesignSystemShowcase() {
           <div className="flex flex-col items-start gap-4 border-b border-border pb-6 sm:pb-8">
             <div className="flex flex-col gap-2">
               <h1 className="text-3xl leading-tight font-normal text-foreground sm:text-4xl">
-                Valleyfield
+                {SITE.name}
                 <span aria-hidden="true" className="font-star not-italic">
-                  {"\u202F\u2734"}
+                  {SITE.starNarrowSpace}
+                  {SITE.starGlyph}
                 </span>{" "}
                 UI
               </h1>
