@@ -32,7 +32,11 @@ interface ContactFormProps {
 export default function ContactForm({
   turnstileSiteKey = "",
 }: ContactFormProps) {
-  const { containerRef: turnstileRef, reset: resetTurnstile } = useTurnstile({
+  const {
+    containerRef: turnstileRef,
+    reset: resetTurnstile,
+    loadFailed: turnstileLoadFailed,
+  } = useTurnstile({
     siteKey: turnstileSiteKey,
     theme: "light",
     appearance: "interaction-only",
@@ -202,6 +206,16 @@ export default function ContactForm({
       </FieldGroup>
 
       {turnstileSiteKey && <div ref={turnstileRef} />}
+      {turnstileLoadFailed && (
+        <Alert variant="destructive">
+          <WarningCircleIcon className="size-4" weight="fill" />
+          <AlertTitle>Verification widget unavailable</AlertTitle>
+          <AlertDescription>
+            The verification check could not load. Please disable any script
+            blocker for this site or refresh the page to try again.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div>
         <Button type="submit" size="lg" disabled={submitting}>
