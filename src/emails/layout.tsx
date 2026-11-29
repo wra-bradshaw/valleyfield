@@ -59,14 +59,14 @@ export function ValleyfieldEmailLayout({
                 {SITE.address}
               </Text>
               <Text className="mx-0 mt-2 mb-0 text-[13px] leading-[20px] text-muted-foreground">
-                Visits by{" "}
+                {SITE.appointmentNotice.lead}{" "}
                 <Link
                   href={`${normalizedSiteUrl}/contact`}
                   className="text-primary underline"
                 >
-                  appointment
+                  {SITE.appointmentNotice.link}
                 </Link>{" "}
-                only.
+                {SITE.appointmentNotice.tail}
               </Text>
               <Text className="mx-0 mt-3 mb-0 text-[12px] leading-[18px] text-subtle-foreground">
                 &copy; {year} {SITE.name} &middot;{" "}

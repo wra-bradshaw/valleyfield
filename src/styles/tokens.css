@@ -128,6 +128,9 @@
   --color-spruce-600: #1b6e70;
   --color-spruce-800: #114c4e;
 
+  /* Hero sky backdrop for mobile safe-area/overscroll */
+  --color-hero-sky: #80ace6;
+
   /* Motion & Keyframes */
   --animate-shimmer: shimmer 1.8s ease-in-out infinite;
 

@@ -6,7 +6,8 @@ import SiteBreadcrumb, {
   type BreadcrumbEntry,
 } from "@/components/SiteBreadcrumb.tsx";
 import SiteNav from "@/components/SiteNav.astro";
-import { SITE, THEME_COLORS } from "@/lib/site";
+import type { HexColor } from "@/lib/palette";
+import { HERO_SCROLL_THRESHOLD_PX, SITE, THEME_COLORS } from "@/lib/site";
 
 export interface Props {
   title?: string;
@@ -14,7 +15,7 @@ export interface Props {
   breadcrumbs?: BreadcrumbEntry[];
   noIndex?: boolean;
   hideChrome?: boolean;
-  themeColor?: string;
+  themeColor?: HexColor;
   hasHero?: boolean;
 }
 
@@ -31,6 +32,8 @@ const {
 const hasHero = hasHeroProp ?? Astro.slots.has("hero");
 const hasBreadcrumbs = !hideChrome && Boolean(breadcrumbs?.length);
 const heroBgStyle = hasHero ? { "--hero-bg": themeColor } : undefined;
+const heroBgClasses =
+  "data-hero-top:bg-(--hero-bg) bg-background sm:data-hero-top:bg-background";
 ---
 
 <!doctype html>
@@ -40,9 +43,7 @@ const heroBgStyle = hasHero ? { "--hero-bg": themeColor } : undefined;
   style={heroBgStyle}
   class:list={[
     "motion-safe:scroll-smooth font-sans antialiased selection:bg-primary selection:text-primary-foreground",
-    hasHero
-      ? "data-hero-top:bg-(--hero-bg) bg-background sm:data-hero-top:bg-background"
-      : "bg-background",
+    hasHero ? heroBgClasses : "bg-background",
   ]}
 >
   <head>
@@ -66,9 +67,7 @@ const heroBgStyle = hasHero ? { "--hero-bg": themeColor } : undefined;
     data-hero-top={hasHero ? "" : undefined}
     class:list={[
       "flex min-h-dvh flex-col overflow-x-clip text-foreground",
-      hasHero
-        ? "data-hero-top:bg-(--hero-bg) bg-background sm:data-hero-top:bg-background"
-        : "bg-background pt-[env(safe-area-inset-top)]",
+      hasHero ? heroBgClasses : "bg-background pt-[env(safe-area-inset-top)]",
     ]}
   >
     <a
@@ -110,7 +109,7 @@ const heroBgStyle = hasHero ? { "--hero-bg": themeColor } : undefined;
         define:vars={{
           heroThemeColor: themeColor,
           pageBg: THEME_COLORS.background,
-          scrollThresholdPx: THEME_COLORS.heroScrollThresholdPx,
+          scrollThresholdPx: HERO_SCROLL_THRESHOLD_PX,
         }}
       >
         (() => { const root = document.documentElement; const body =

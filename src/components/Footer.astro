@@ -16,14 +16,14 @@ const year = new Date().getFullYear();
         {SITE.address}
       </p>
       <p>
-        Visits by{" "}
+        {SITE.appointmentNotice.lead}{" "}
         <a
           href="/contact"
           class="text-primary underline decoration-primary/50 underline-offset-4 outline-none motion-safe:transition-colors hover:text-primary-hover hover:decoration-primary-hover focus-ring"
         >
-          appointment
+          {SITE.appointmentNotice.link}
         </a>{" "}
-        only.
+        {SITE.appointmentNotice.tail}
       </p>
       <p>&copy; {year} {SITE.name}</p>
     </div>

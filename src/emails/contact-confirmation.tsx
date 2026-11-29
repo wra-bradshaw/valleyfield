@@ -1,5 +1,5 @@
 import { Heading, Hr, Section, Text } from "react-email";
-import { SITE } from "../lib/site";
+import { formatAppointmentNotice, SITE } from "../lib/site";
 import { ValleyfieldEmailLayout } from "./layout";
 import { EMAIL_COLORS } from "./theme";
 
@@ -13,6 +13,7 @@ export interface ContactConfirmationEmailProps {
 const CONFIRMATION_LEAD = `This email is to confirm your enquiry about hosting an event at ${SITE.name}.`;
 const CONFIRMATION_FOLLOWUP =
   "Thank you for getting in touch. You can expect a response in the coming weeks.";
+const GUEST_ESTIMATE_LABEL = "Rough guest estimate";
 
 export function formatContactConfirmationText({
   name,
@@ -29,13 +30,13 @@ export function formatContactConfirmationText({
     CONFIRMATION_FOLLOWUP,
     "",
     "Summary of your enquiry:",
-    `Rough guest estimate: ${guestsLine}`,
+    `${GUEST_ESTIMATE_LABEL}: ${guestsLine}`,
     "",
     details,
     "",
     SITE.name,
     SITE.address,
-    SITE.appointmentNotice,
+    formatAppointmentNotice(),
   ].join("\n");
 }
 
@@ -64,7 +65,7 @@ export function ContactConfirmationEmail({
 
       <Section className="mb-6 border border-solid border-border bg-background p-4">
         <Text className="mx-0 mt-0 mb-1 text-[13px] font-semibold leading-[20px] text-muted-foreground">
-          Rough guest estimate
+          {GUEST_ESTIMATE_LABEL}
         </Text>
         <Text className="m-0 text-[15px] leading-[24px] text-foreground">
           {guestsLine}

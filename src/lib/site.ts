@@ -1,3 +1,5 @@
+import { type HexColor, PALETTE } from "./palette";
+
 export interface NavItem {
   readonly href: string;
   readonly label: string;
@@ -9,7 +11,11 @@ export const SITE = {
   starGlyph: "✴",
   starNarrowSpace: "\u202F",
   address: "120 Hamilton Road, New Norfolk, Tasmania, Australia 7140",
-  appointmentNotice: "Visits by appointment only.",
+  appointmentNotice: {
+    lead: "Visits by",
+    link: "appointment",
+    tail: "only.",
+  },
   defaultDescription:
     "Valleyfield is a historic privately owned property and event venue in New Norfolk, Tasmania.",
   defaultUrl: "https://valleyfieldnewnorfolk.com.au",
@@ -24,11 +30,15 @@ export const SITE = {
   ] as readonly NavItem[],
 } as const;
 
-export const THEME_COLORS = {
-  background: "#f5faf5",
-  heroSky: "#80ace6",
-  heroScrollThresholdPx: 48,
-} as const;
+export const THEME_COLORS: {
+  readonly background: HexColor;
+  readonly heroSky: HexColor;
+} = {
+  background: PALETTE.sage[50],
+  heroSky: PALETTE.heroSky,
+};
+
+export const HERO_SCROLL_THRESHOLD_PX = 48;
 
 const longDateFormatter = new Intl.DateTimeFormat(SITE.locale, {
   day: "numeric",
@@ -42,4 +52,9 @@ export function formatLongDate(date: Date): string {
 
 export function formatPageTitle(pageTitle?: string): string {
   return pageTitle ? `${pageTitle} — ${SITE.name}` : SITE.name;
+}
+
+export function formatAppointmentNotice(): string {
+  const { lead, link, tail } = SITE.appointmentNotice;
+  return `${lead} ${link} ${tail}`;
 }
