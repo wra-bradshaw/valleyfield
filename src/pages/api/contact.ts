@@ -1,5 +1,9 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
+import { createElement } from "react";
+import { render } from "react-email";
+import { ContactConfirmationEmail } from "@/emails/contact-confirmation";
+import { ContactEnquiryEmail } from "@/emails/contact-enquiry";
 import { logger as rootLogger, serializeError } from "@/lib/logger";
 
 export const prerender = false;
@@ -36,18 +40,16 @@ function json(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function getEmailDomain(address: string): string | undefined {
   const atIndex = address.lastIndexOf("@");
   return atIndex > -1 ? address.slice(atIndex + 1).toLowerCase() : undefined;
+}
+
+function formatMessageId(messageId: string): string {
+  const trimmed = messageId.trim();
+  return trimmed.startsWith("<") && trimmed.endsWith(">")
+    ? trimmed
+    : `<${trimmed}>`;
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -212,7 +214,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const toEmail = cfEnv.CONTACT_TO_EMAIL ?? "will.bradshaw50@gmail.com";
   const fromEmail =
-    cfEnv.CONTACT_FROM_EMAIL ?? "noreply@valleyfieldnewnorfolk.com.au";
+    cfEnv.CONTACT_FROM_EMAIL ?? "enquires@valleyfieldnewnorfolk.com.au";
   const guestsLine =
     guests !== null ? `Around ${guests} guests` : "Not specified";
 
@@ -225,14 +227,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     "",
     "Event details:",
     details,
-  ].join("\n");
-
-  const enquiryHtml = [
-    "<p>New event enquiry from Valleyfield:</p>",
-    `<p><strong>Name:</strong> ${escapeHtml(name)}<br>`,
-    `<strong>Email:</strong> ${escapeHtml(email)}<br>`,
-    `<strong>Rough guest estimate:</strong> ${escapeHtml(guestsLine)}</p>`,
-    `<p><strong>Event details:</strong><br>${escapeHtml(details).replaceAll("\n", "<br>")}</p>`,
   ].join("\n");
 
   const confirmationText = [
@@ -251,45 +245,73 @@ export const POST: APIRoute = async ({ request, locals }) => {
     "Visits by appointment only.",
   ].join("\n");
 
-  const confirmationHtml = [
-    `<p>Hi ${escapeHtml(name)},</p>`,
-    "<p>Thank you for getting in touch about hosting an event at Valleyfield. We have received your enquiry and you can expect to receive a response in the coming weeks.</p>",
-    `<p><strong>Rough guest estimate:</strong> ${escapeHtml(guestsLine)}</p>`,
-    `<p><strong>Your message:</strong><br>${escapeHtml(details).replaceAll("\n", "<br>")}</p>`,
-    "<p>Valleyfield<br>120 Hamilton Road, New Norfolk, Tasmania, Australia 7140<br>Visits by appointment only.</p>",
-  ].join("\n");
+  const [enquiryHtml, confirmationHtml] = await Promise.all([
+    render(
+      createElement(ContactEnquiryEmail, {
+        name,
+        email,
+        guestsLine,
+        details,
+      }),
+    ),
+    render(
+      createElement(ContactConfirmationEmail, {
+        name,
+        guestsLine,
+        details,
+      }),
+    ),
+  ]);
 
-  let step: "enquiry" | "confirmation" = "enquiry";
+  let step: "confirmation" | "enquiry" = "confirmation";
   const emailStart = performance.now();
   let enquiryDurationMs = 0;
   let confirmationDurationMs = 0;
   let enquiryMessageId: string | undefined;
   let confirmationMessageId: string | undefined;
 
-  try {
-    const enquiryResult = await cfEnv.EMAIL.send({
-      from: { name: "Valleyfield Enquiries", email: fromEmail },
-      to: toEmail,
-      replyTo: { name, email },
-      subject: `Valleyfield event enquiry from ${name}`,
-      text: enquiryText,
-      html: enquiryHtml,
-    });
-    enquiryMessageId = enquiryResult?.messageId;
-    enquiryDurationMs = Math.round(performance.now() - emailStart);
+  const headerName = name.replace(/[\r\n]+/g, " ");
+  const subject = `Valleyfield event enquiry — ${headerName}`;
 
-    step = "confirmation";
-    const confirmStart = performance.now();
+  try {
     const confirmationResult = await cfEnv.EMAIL.send({
       from: { name: "Valleyfield", email: fromEmail },
-      to: { name, email },
-      replyTo: { name: "Valleyfield", email: toEmail },
-      subject: "We have received your Valleyfield enquiry",
+      to: { name: headerName, email },
+      replyTo: { name: "Valleyfield", email: fromEmail },
+      subject,
       text: confirmationText,
       html: confirmationHtml,
     });
     confirmationMessageId = confirmationResult?.messageId;
-    confirmationDurationMs = Math.round(performance.now() - confirmStart);
+    confirmationDurationMs = Math.round(performance.now() - emailStart);
+
+    const threadMessageId = confirmationMessageId
+      ? formatMessageId(confirmationMessageId)
+      : undefined;
+
+    step = "enquiry";
+    const enquiryStart = performance.now();
+    const enquiryResult = await cfEnv.EMAIL.send({
+      from: {
+        name: `${headerName} (via Valleyfield contact form)`,
+        email: fromEmail,
+      },
+      to: toEmail,
+      replyTo: { name: headerName, email },
+      subject,
+      ...(threadMessageId
+        ? {
+            headers: {
+              "In-Reply-To": threadMessageId,
+              References: threadMessageId,
+            },
+          }
+        : {}),
+      text: enquiryText,
+      html: enquiryHtml,
+    });
+    enquiryMessageId = enquiryResult?.messageId;
+    enquiryDurationMs = Math.round(performance.now() - enquiryStart);
   } catch (error) {
     log.error("contact.email.send_failed", "Failed to send contact email", {
       step,
