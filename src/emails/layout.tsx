@@ -7,39 +7,12 @@ import {
   Img,
   Link,
   Preview,
-  pixelBasedPreset,
   Section,
   Tailwind,
-  type TailwindConfig,
   Text,
 } from "react-email";
-
-const DEFAULT_SITE_URL = "https://valleyfieldnewnorfolk.com.au";
-
-const emailTailwindConfig: TailwindConfig = {
-  presets: [pixelBasedPreset],
-  theme: {
-    extend: {
-      colors: {
-        background: "#f5faf5",
-        foreground: "#021c0c",
-        card: "#fcfefc",
-        muted: "#ebf5ec",
-        "muted-foreground": "#4b5a50",
-        "subtle-foreground": "#5c6c61",
-        primary: "#18683c",
-        "primary-hover": "#0f4828",
-        "primary-foreground": "#f2fcf1",
-        "primary-subtle": "#dff8df",
-        border: "#c8d6c7",
-        "border-strong": "#707f74",
-      },
-      fontFamily: {
-        serif: ["Georgia", '"Times New Roman"', "Times", "serif"],
-      },
-    },
-  },
-};
+import { SITE } from "../lib/site";
+import { EMAIL_WORDMARK, emailTailwindConfig } from "./theme";
 
 export interface ValleyfieldEmailLayoutProps {
   preview: string;
@@ -49,12 +22,12 @@ export interface ValleyfieldEmailLayoutProps {
 
 export function ValleyfieldEmailLayout({
   preview,
-  siteUrl = DEFAULT_SITE_URL,
+  siteUrl = SITE.defaultUrl,
   children,
 }: ValleyfieldEmailLayoutProps) {
   const year = new Date().getFullYear();
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
-  const wordmarkImgUrl = `${normalizedSiteUrl}/email/valleyfield-wordmark.png`;
+  const wordmarkImgUrl = `${normalizedSiteUrl}${EMAIL_WORDMARK.path}`;
   const displayHost = new URL(normalizedSiteUrl).host;
 
   return (
@@ -66,8 +39,8 @@ export function ValleyfieldEmailLayout({
         </Head>
         <Preview>{preview}</Preview>
         <Body className="m-0 bg-background p-4 font-serif text-foreground">
-          <Container className="">
-            <Section className="">{children}</Section>
+          <Container>
+            <Section>{children}</Section>
 
             <Section className="px-8 py-6 text-center">
               <Link
@@ -76,14 +49,14 @@ export function ValleyfieldEmailLayout({
               >
                 <Img
                   src={wordmarkImgUrl}
-                  width={103}
-                  height={19}
-                  alt="Valleyfield"
+                  width={EMAIL_WORDMARK.width}
+                  height={EMAIL_WORDMARK.height}
+                  alt={SITE.name}
                   className="mx-auto block"
                 />
               </Link>
               <Text className="m-0 text-[13px] leading-[20px] text-muted-foreground">
-                120 Hamilton Road, New Norfolk, Tasmania, Australia 7140
+                {SITE.address}
               </Text>
               <Text className="mx-0 mt-2 mb-0 text-[13px] leading-[20px] text-muted-foreground">
                 Visits by{" "}
@@ -96,7 +69,7 @@ export function ValleyfieldEmailLayout({
                 only.
               </Text>
               <Text className="mx-0 mt-3 mb-0 text-[12px] leading-[18px] text-subtle-foreground">
-                &copy; {year} Valleyfield &middot;{" "}
+                &copy; {year} {SITE.name} &middot;{" "}
                 <Link
                   href={normalizedSiteUrl}
                   className="text-subtle-foreground underline"

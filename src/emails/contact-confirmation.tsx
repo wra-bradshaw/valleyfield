@@ -1,11 +1,42 @@
 import { Heading, Hr, Section, Text } from "react-email";
+import { SITE } from "../lib/site";
 import { ValleyfieldEmailLayout } from "./layout";
+import { EMAIL_COLORS } from "./theme";
 
 export interface ContactConfirmationEmailProps {
   name: string;
   guestsLine: string;
   details: string;
   siteUrl?: string;
+}
+
+const CONFIRMATION_LEAD = `This email is to confirm your enquiry about hosting an event at ${SITE.name}.`;
+const CONFIRMATION_FOLLOWUP =
+  "Thank you for getting in touch. You can expect a response in the coming weeks.";
+
+export function formatContactConfirmationText({
+  name,
+  guestsLine,
+  details,
+}: Pick<
+  ContactConfirmationEmailProps,
+  "name" | "guestsLine" | "details"
+>): string {
+  return [
+    `Hi ${name},`,
+    "",
+    CONFIRMATION_LEAD,
+    CONFIRMATION_FOLLOWUP,
+    "",
+    "Summary of your enquiry:",
+    `Rough guest estimate: ${guestsLine}`,
+    "",
+    details,
+    "",
+    SITE.name,
+    SITE.address,
+    SITE.appointmentNotice,
+  ].join("\n");
 }
 
 export function ContactConfirmationEmail({
@@ -15,10 +46,7 @@ export function ContactConfirmationEmail({
   siteUrl,
 }: ContactConfirmationEmailProps) {
   return (
-    <ValleyfieldEmailLayout
-      preview="This email is to confirm your enquiry about hosting an event at Valleyfield."
-      siteUrl={siteUrl}
-    >
+    <ValleyfieldEmailLayout preview={CONFIRMATION_LEAD} siteUrl={siteUrl}>
       <Heading
         as="h1"
         className="mx-0 mt-0 mb-5 text-[24px] font-normal leading-[32px] text-foreground"
@@ -31,9 +59,7 @@ export function ContactConfirmationEmail({
       </Text>
 
       <Text className="mx-0 mt-0 mb-6 text-[16px] leading-[26px] text-foreground">
-        This email is to confirm your enquiry about hosting an event at
-        Valleyfield. Thank you for getting in touch. You can expect a response
-        in the coming weeks.
+        {CONFIRMATION_LEAD} {CONFIRMATION_FOLLOWUP}
       </Text>
 
       <Section className="mb-6 border border-solid border-border bg-background p-4">
@@ -46,7 +72,7 @@ export function ContactConfirmationEmail({
 
         <Hr
           className="my-4 border-border"
-          style={{ borderTopColor: "#c8d6c7" }}
+          style={{ borderTopColor: EMAIL_COLORS.border }}
         />
 
         <Text className="mx-0 mt-0 mb-1 text-[13px] font-semibold leading-[20px] text-muted-foreground">
