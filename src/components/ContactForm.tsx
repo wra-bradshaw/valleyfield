@@ -3,6 +3,7 @@ import {
   PaperPlaneTiltIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
+import { useCallback } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,9 +51,18 @@ export default function ContactForm({
     onResetTurnstile: resetTurnstile,
   });
 
+  const focusOnMount = useCallback((node: HTMLDivElement | null) => {
+    node?.focus();
+  }, []);
+
   if (submitted) {
     return (
-      <Alert variant="success">
+      <Alert
+        ref={focusOnMount}
+        tabIndex={-1}
+        variant="success"
+        className="outline-none focus-ring"
+      >
         <CheckCircleIcon className="size-4" weight="fill" />
         <AlertTitle>Thank you!</AlertTitle>
         <AlertDescription>
@@ -102,8 +112,11 @@ export default function ContactForm({
             value={values.name}
             onChange={(e) => setField("name", e.target.value)}
             aria-invalid={Boolean(errors.name) || undefined}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
           />
-          {errors.name && <FieldError>{errors.name}</FieldError>}
+          {errors.name && (
+            <FieldError id="contact-name-error">{errors.name}</FieldError>
+          )}
         </Field>
 
         <Field data-invalid={Boolean(errors.email) || undefined}>
@@ -121,15 +134,18 @@ export default function ContactForm({
             value={values.email}
             onChange={(e) => setField("email", e.target.value)}
             aria-invalid={Boolean(errors.email) || undefined}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
           />
-          {errors.email && <FieldError>{errors.email}</FieldError>}
+          {errors.email && (
+            <FieldError id="contact-email-error">{errors.email}</FieldError>
+          )}
         </Field>
 
         <Field data-invalid={Boolean(errors.details) || undefined}>
           <FieldLabel htmlFor="contact-details">
             Explain what you are contacting about.
           </FieldLabel>
-          <FieldDescription>
+          <FieldDescription id="contact-details-description">
             Include relevant details about your event including approximate
             dates.
           </FieldDescription>
@@ -144,13 +160,20 @@ export default function ContactForm({
             value={values.details}
             onChange={(e) => setField("details", e.target.value)}
             aria-invalid={Boolean(errors.details) || undefined}
+            aria-describedby={
+              errors.details
+                ? "contact-details-description contact-details-error"
+                : "contact-details-description"
+            }
           />
-          {errors.details && <FieldError>{errors.details}</FieldError>}
+          {errors.details && (
+            <FieldError id="contact-details-error">{errors.details}</FieldError>
+          )}
         </Field>
 
         <Field>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <FieldLabel htmlFor="contact-guests">
+            <FieldLabel id="contact-guests-label">
               Give us a rough guest estimate
             </FieldLabel>
             <span className="text-sm font-medium whitespace-nowrap tabular-nums text-foreground">
@@ -160,7 +183,7 @@ export default function ContactForm({
           <Slider
             id="contact-guests"
             name="guests"
-            aria-label="Rough guest estimate"
+            aria-labelledby="contact-guests-label"
             min={GUEST_ESTIMATE.min}
             max={GUEST_ESTIMATE.max}
             step={GUEST_ESTIMATE.step}

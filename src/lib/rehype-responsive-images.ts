@@ -29,6 +29,14 @@ function isLocalRelativeImage(src: string): boolean {
   );
 }
 
+function safeDecodeUri(value: string): string {
+  try {
+    return decodeURI(value);
+  } catch {
+    return value;
+  }
+}
+
 function walk(node: HastRoot | HastNode, baseDir: string | undefined): void {
   if (
     node.type === "element" &&
@@ -41,7 +49,7 @@ function walk(node: HastRoot | HastNode, baseDir: string | undefined): void {
     const props = node.properties;
     if (props.width == null && props.widths == null) {
       const naturalWidth = baseDir
-        ? readImageWidth(resolve(baseDir, decodeURI(props.src as string)))
+        ? readImageWidth(resolve(baseDir, safeDecodeUri(props.src as string)))
         : undefined;
 
       if (naturalWidth === undefined) {

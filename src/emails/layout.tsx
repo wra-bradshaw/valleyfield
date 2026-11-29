@@ -31,7 +31,7 @@ export function ValleyfieldEmailLayout({
   const displayHost = new URL(normalizedSiteUrl).host;
 
   return (
-    <Html lang="en">
+    <Html lang={SITE.locale}>
       <Tailwind config={emailTailwindConfig}>
         <Head>
           <meta name="color-scheme" content="light" />

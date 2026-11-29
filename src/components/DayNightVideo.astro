@@ -11,43 +11,96 @@ const { class: className, poster: posterProp } = Astro.props;
 const poster = posterProp ?? (await getDayNightPoster()).src;
 ---
 
-<video
-  data-day-night-video
-  muted
-  loop
-  playsinline
-  webkit-playsinline
-  preload="metadata"
-  poster={poster}
-  width={DAY_NIGHT_VIDEO.width}
-  height={DAY_NIGHT_VIDEO.height}
-  aria-label={DAY_NIGHT_VIDEO.label}
+<div
+  data-day-night-container
   class:list={[
-    "block aspect-4/3 w-full bg-muted object-cover sm:relative sm:left-1/2 sm:w-[min(92vw,48rem)] sm:min-w-full sm:max-w-none sm:-translate-x-1/2",
+    "relative aspect-4/3 w-full bg-muted sm:left-1/2 sm:w-[min(92vw,48rem)] sm:min-w-full sm:max-w-none sm:-translate-x-1/2",
     className,
   ]}
 >
-  {DAY_NIGHT_VIDEO.sources.map((source) => (
-    <source
-      src={source.src}
-      type={source.type}
-      media={"media" in source ? source.media : undefined}
-    />
-  ))}
-</video>
+  <video
+    data-day-night-video
+    muted
+    loop
+    playsinline
+    webkit-playsinline
+    preload="metadata"
+    poster={poster}
+    width={DAY_NIGHT_VIDEO.width}
+    height={DAY_NIGHT_VIDEO.height}
+    aria-label={DAY_NIGHT_VIDEO.label}
+    class="block h-full w-full object-cover"
+  >
+    {DAY_NIGHT_VIDEO.sources.map((source) => (
+      <source
+        src={source.src}
+        type={source.type}
+        media={"media" in source ? source.media : undefined}
+      />
+    ))}
+  </video>
+
+  <button
+    type="button"
+    data-day-night-toggle
+    aria-label="Pause time-lapse video"
+    aria-pressed="false"
+    class="absolute right-3 bottom-3 inline-flex min-h-9 min-w-9 items-center justify-center border border-border-strong bg-card/90 px-2.5 text-xs font-medium text-foreground backdrop-blur-xs outline-none motion-safe:transition-colors hover:bg-card focus-ring"
+  >
+    Pause
+  </button>
+</div>
 
 <script>
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-for (const video of document.querySelectorAll<HTMLVideoElement>(
-  "video[data-day-night-video]",
+
+for (const container of document.querySelectorAll<HTMLElement>(
+  "[data-day-night-container]",
 )) {
+  const video = container.querySelector<HTMLVideoElement>(
+    "video[data-day-night-video]",
+  );
+  const toggle = container.querySelector<HTMLButtonElement>(
+    "button[data-day-night-toggle]",
+  );
+  if (!video || !toggle) continue;
+
+  let userPaused = false;
+
+  const updateToggle = (paused: boolean) => {
+    toggle.textContent = paused ? "Play" : "Pause";
+    toggle.setAttribute(
+      "aria-label",
+      paused ? "Play time-lapse video" : "Pause time-lapse video",
+    );
+    toggle.setAttribute("aria-pressed", String(paused));
+  };
+
   const sync = () => {
-    if (reducedMotion.matches) {
+    if (reducedMotion.matches || userPaused) {
       video.pause();
+      updateToggle(true);
       return;
     }
-    video.play().catch(() => {});
+    video
+      .play()
+      .then(() => updateToggle(false))
+      .catch(() => updateToggle(true));
   };
+
+  toggle.addEventListener("click", () => {
+    if (video.paused) {
+      userPaused = false;
+      video
+        .play()
+        .then(() => updateToggle(false))
+        .catch(() => updateToggle(true));
+    } else {
+      userPaused = true;
+      video.pause();
+      updateToggle(true);
+    }
+  });
 
   const start = () => {
     sync();

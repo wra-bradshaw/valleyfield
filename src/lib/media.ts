@@ -7,7 +7,6 @@ export const PROSE_IMAGE = {
   widths: [480, 640, 768, 1200, 1536] as readonly number[],
   markdownWidths: [480, 768, 1200, 1536] as readonly number[],
   sizes: "(max-width: 835px) 92vw, 768px",
-  defaultQuality: 65,
 } as const;
 
 export const HERO_IMAGE = {
@@ -22,7 +21,6 @@ export const HERO_IMAGE = {
 
 export const BLOG_COVER_IMAGE = {
   width: 960,
-  height: 720,
   widths: [480, 720, 960] as readonly number[],
   sizes: "(max-width: 544px) calc(100vw - 40px), 496px",
 } as const;

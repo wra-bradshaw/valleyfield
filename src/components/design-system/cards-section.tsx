@@ -103,7 +103,7 @@ export function CardsSection() {
               <CardDescription>{tier.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <p className="text-3xl font-semibold tracking-tight tabular-nums">
+              <p className="text-3xl font-semibold tabular-nums">
                 {tier.price}{" "}
                 <span className="text-sm font-normal text-muted-foreground">
                   {tier.cadence}

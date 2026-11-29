@@ -20,6 +20,7 @@ export const SITE = {
     "Valleyfield is a historic privately owned property and event venue in New Norfolk, Tasmania.",
   defaultUrl: "https://valleyfieldnewnorfolk.com.au",
   locale: "en-AU",
+  timeZone: "Australia/Hobart",
   navItems: [
     { href: "/", label: "Home" },
     { href: "/events", label: "Events" },
@@ -44,6 +45,7 @@ const longDateFormatter = new Intl.DateTimeFormat(SITE.locale, {
   day: "numeric",
   month: "long",
   year: "numeric",
+  timeZone: SITE.timeZone,
 });
 
 export function formatLongDate(date: Date): string {
