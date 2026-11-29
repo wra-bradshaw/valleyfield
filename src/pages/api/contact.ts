@@ -6,16 +6,14 @@ import {
   getFirstContactValidationError,
   parseContactPayload,
 } from "@/lib/contact";
-import {
-  getEmailDomain,
-  isValidHttpUrl,
-  sendContactEnquiryEmails,
-} from "@/lib/contact-email";
+import { getEmailDomain, sendContactEnquiryEmails } from "@/lib/contact-email";
 import { getOptionalEnvString, getRuntimeEnv } from "@/lib/env";
 import {
   HTTP_STATUS,
+  isValidHttpUrl,
   jsonResponse,
   methodNotAllowedResponse,
+  readBoundedJsonBody,
 } from "@/lib/http";
 import { logger as rootLogger, serializeError } from "@/lib/logger";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -33,25 +31,9 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
   const runtimeEnv = getRuntimeEnv();
   const log = (locals.logger ?? rootLogger).child({ component: "contact_api" });
 
-  const contentLength = Number(request.headers.get("content-length"));
-  if (
-    Number.isFinite(contentLength) &&
-    contentLength > CONTACT_MAX_BODY_BYTES
-  ) {
-    log.warn("contact.payload.too_large", "Contact payload exceeded size cap", {
-      contentLength,
-    });
-    return contactError(
-      CONTACT_MESSAGES.payloadTooLarge,
-      HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    );
-  }
-
-  let rawText: string;
-  let rawPayload: unknown;
-  try {
-    rawText = await request.text();
-    if (new TextEncoder().encode(rawText).byteLength > CONTACT_MAX_BODY_BYTES) {
+  const bodyResult = await readBoundedJsonBody(request, CONTACT_MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
+    if (bodyResult.reason === "too_large") {
       log.warn(
         "contact.payload.too_large",
         "Contact payload exceeded size cap",
@@ -61,13 +43,11 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
         HTTP_STATUS.PAYLOAD_TOO_LARGE,
       );
     }
-    rawPayload = JSON.parse(rawText);
-  } catch (error) {
     log.warn(
       "contact.payload.invalid",
       "Failed to parse contact JSON payload",
       {
-        error: serializeError(error),
+        error: serializeError(bodyResult.error),
       },
     );
     return contactError(
@@ -76,8 +56,9 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     );
   }
 
-  const { honeypotTriggered, turnstileToken, enquiry } =
-    parseContactPayload(rawPayload);
+  const { honeypotTriggered, turnstileToken, enquiry } = parseContactPayload(
+    bodyResult.value,
+  );
 
   // Silently ignore bot submissions that fill the honeypot field.
   if (honeypotTriggered) {
@@ -97,6 +78,33 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     );
     return contactError(
       CONTACT_MESSAGES.turnstileUnconfigured,
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+    );
+  }
+
+  const toEmail = getOptionalEnvString(runtimeEnv, "CONTACT_TO_EMAIL");
+  const fromEmail = getOptionalEnvString(runtimeEnv, "CONTACT_FROM_EMAIL");
+  const siteUrl = getOptionalEnvString(runtimeEnv, "SITE_URL");
+
+  if (
+    !runtimeEnv.EMAIL ||
+    !toEmail ||
+    !fromEmail ||
+    !siteUrl ||
+    !isValidHttpUrl(siteUrl)
+  ) {
+    log.error(
+      "contact.config.missing",
+      "Required email binding or runtime vars are not configured",
+      {
+        missingEmailBinding: !runtimeEnv.EMAIL,
+        missingToEmail: !toEmail,
+        missingFromEmail: !fromEmail,
+        invalidSiteUrl: !siteUrl || !isValidHttpUrl(siteUrl),
+      },
+    );
+    return contactError(
+      CONTACT_MESSAGES.sendFailed,
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     );
   }
@@ -142,33 +150,6 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
       },
     );
     return contactError(validationFailure.message, HTTP_STATUS.BAD_REQUEST);
-  }
-
-  const toEmail = getOptionalEnvString(runtimeEnv, "CONTACT_TO_EMAIL");
-  const fromEmail = getOptionalEnvString(runtimeEnv, "CONTACT_FROM_EMAIL");
-  const siteUrl = getOptionalEnvString(runtimeEnv, "SITE_URL");
-
-  if (
-    !runtimeEnv.EMAIL ||
-    !toEmail ||
-    !fromEmail ||
-    !siteUrl ||
-    !isValidHttpUrl(siteUrl)
-  ) {
-    log.error(
-      "contact.config.missing",
-      "Required email binding or runtime vars are not configured",
-      {
-        missingEmailBinding: !runtimeEnv.EMAIL,
-        missingToEmail: !toEmail,
-        missingFromEmail: !fromEmail,
-        invalidSiteUrl: !siteUrl || !isValidHttpUrl(siteUrl),
-      },
-    );
-    return contactError(
-      CONTACT_MESSAGES.sendFailed,
-      HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    );
   }
 
   const sendResult = await sendContactEnquiryEmails({

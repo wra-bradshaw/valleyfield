@@ -47,15 +47,6 @@ export function sanitizeHeaderValue(value: string): string {
   return value.replace(CONTROL_CHARS_RE, " ").trim();
 }
 
-export function isValidHttpUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export async function sendContactEnquiryEmails({
   emailBinding,
   fromEmail,
