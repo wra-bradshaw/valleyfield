@@ -56,10 +56,6 @@ export function ContactConfirmationEmail({
           {details}
         </Text>
       </Section>
-
-      <Text className="m-0 text-[14px] leading-[22px] text-muted-foreground">
-        If you would like to add anything further, reply to this email.
-      </Text>
     </ValleyfieldEmailLayout>
   );
 }
