@@ -5,6 +5,7 @@ import DayNightVideo from "@/components/DayNightVideo.astro";
 import Prose from "@/components/Prose.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getDayNightPoster } from "@/lib/day-night-poster";
+import { DAY_NIGHT_VIDEO } from "@/lib/media";
 import { formatPageTitle } from "@/lib/site";
 import {
   TURNSTILE_DEV_TEST_SITE_KEY,
@@ -27,7 +28,7 @@ const poster = await getDayNightPoster();
     rel="preload"
     as="image"
     href={poster.src}
-    type="image/webp"
+    type={`image/${DAY_NIGHT_VIDEO.posterFormat}`}
     fetchpriority="high"
   >
   {turnstileSiteKey && (

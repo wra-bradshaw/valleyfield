@@ -22,6 +22,7 @@ interface Props {
   widths?: readonly number[];
   portraitWidths?: readonly number[];
   sizes?: string;
+  portraitSizes?: string;
   quality?: number | QualityByFormat;
   class?: string;
   imgClass?: string;
@@ -35,6 +36,7 @@ const {
   widths = HERO_IMAGE.defaultWidths,
   portraitWidths = HERO_IMAGE.defaultPortraitWidths,
   sizes = HERO_IMAGE.sizes,
+  portraitSizes = sizes,
   quality,
   class: className,
   imgClass,
@@ -46,18 +48,21 @@ const resolvedPortraitWidths = portraitSrc
   ? clampResponsiveWidths(portraitWidths, portraitSrc.width)
   : undefined;
 
-function getFallbackWidth(widths: number[], naturalWidth: number): number {
+/**
+ * Picks the second responsive step (or the only step) as the `<img src>`
+ * fallback width so browsers without `srcset` support still get a usable size.
+ */
+function getFallbackWidth(
+  candidateWidths: readonly number[],
+  naturalWidth: number,
+): number {
   return Math.min(
-    widths[Math.min(1, widths.length - 1)] ?? naturalWidth,
+    candidateWidths[Math.min(1, candidateWidths.length - 1)] ?? naturalWidth,
     naturalWidth,
   );
 }
 
 const fallbackWidth = getFallbackWidth(resolvedWidths, src.width);
-const portraitFallbackWidth =
-  portraitSrc && resolvedPortraitWidths
-    ? getFallbackWidth(resolvedPortraitWidths, portraitSrc.width)
-    : undefined;
 
 function getFormatQuality(format: ImageFormat): number | undefined {
   return typeof quality === "number" ? quality : quality?.[format];
@@ -79,46 +84,43 @@ function buildVariant(
   });
 }
 
-const [avif, webp, jpeg, portraitAvif, portraitWebp] = await Promise.all([
+async function buildPortraitVariants() {
+  if (!portraitSrc || !resolvedPortraitWidths) return [];
+  const portraitFallbackWidth = getFallbackWidth(
+    resolvedPortraitWidths,
+    portraitSrc.width,
+  );
+  const portraitFormats = ["avif", "webp"] as const;
+  return Promise.all(
+    portraitFormats.map(async (format) => ({
+      format,
+      image: await buildVariant(
+        portraitSrc,
+        portraitFallbackWidth,
+        resolvedPortraitWidths,
+        format,
+      ),
+    })),
+  );
+}
+
+const [avif, webp, jpeg, portraitVariants] = await Promise.all([
   buildVariant(src, fallbackWidth, resolvedWidths, "avif"),
   buildVariant(src, fallbackWidth, resolvedWidths, "webp"),
   buildVariant(src, fallbackWidth, resolvedWidths, "jpeg"),
-  portraitSrc && resolvedPortraitWidths && portraitFallbackWidth
-    ? buildVariant(
-        portraitSrc,
-        portraitFallbackWidth,
-        resolvedPortraitWidths,
-        "avif",
-      )
-    : undefined,
-  portraitSrc && resolvedPortraitWidths && portraitFallbackWidth
-    ? buildVariant(
-        portraitSrc,
-        portraitFallbackWidth,
-        resolvedPortraitWidths,
-        "webp",
-      )
-    : undefined,
+  buildPortraitVariants(),
 ]);
 ---
 
 <picture class={className}>
-  {portraitAvif && (
+  {portraitVariants.map(({ format, image }) => (
     <source
-      type="image/avif"
+      type={`image/${format}`}
       media={HERO_IMAGE.portraitMedia}
-      srcset={portraitAvif.srcSet.attribute}
-      sizes={HERO_IMAGE.sizes}
+      srcset={image.srcSet.attribute}
+      sizes={portraitSizes}
     />
-  )}
-  {portraitWebp && (
-    <source
-      type="image/webp"
-      media={HERO_IMAGE.portraitMedia}
-      srcset={portraitWebp.srcSet.attribute}
-      sizes={HERO_IMAGE.sizes}
-    />
-  )}
+  ))}
   <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes}>
   <source type="image/webp" srcset={webp.srcSet.attribute} sizes={sizes}>
   <img

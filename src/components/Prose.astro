@@ -20,7 +20,7 @@ const { class: className } = Astro.props;
     "prose-blockquote:border-l-2 prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-muted-foreground",
     "prose-figcaption:text-center prose-figcaption:text-sm prose-figcaption:text-muted-foreground",
     "[&_img]:w-full [&_img]:max-h-[78vh] [&_img]:h-auto [&_img]:object-contain [&_img]:my-6 sm:[&_img]:relative sm:[&_img]:left-1/2 sm:[&_img]:-translate-x-1/2 sm:[&_img]:w-[min(92vw,48rem)] sm:[&_img]:min-w-full sm:[&_img]:max-w-none sm:[&_img]:my-8",
-    "[&_picture]:block [&_picture]:my-6 sm:[&_picture]:my-8 [&_picture_img]:my-0",
+    "[&_picture]:block [&_picture]:my-6 sm:[&_picture]:my-8 [&>picture:first-child]:mt-0 [&_figure_picture]:my-0 [&_picture_img]:my-0",
     className,
   )}
 >

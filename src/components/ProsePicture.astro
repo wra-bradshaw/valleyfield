@@ -24,7 +24,7 @@ const {
   alt,
   widths = PROSE_IMAGE.widths,
   sizes = PROSE_IMAGE.sizes,
-  quality,
+  quality = PROSE_IMAGE.defaultQuality,
   priority = false,
   class: className,
   pictureClass,
@@ -42,8 +42,8 @@ const displayWidth = Math.min(PROSE_IMAGE.maxWidth, src.width);
   width={displayWidth}
   widths={resolvedWidths}
   sizes={sizes}
-  {...quality !== undefined ? { quality } : {}}
+  quality={quality}
   priority={priority}
   class={className}
-  {...pictureClass ? { pictureAttributes: { class: pictureClass } } : {}}
+  pictureAttributes={pictureClass ? { class: pictureClass } : undefined}
 />

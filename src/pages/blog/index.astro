@@ -42,8 +42,10 @@ const posts = await getSortedBlogPosts();
                     alt={post.data.coverAlt ?? post.data.title}
                     formats={[...IMAGE_FORMATS]}
                     fallbackFormat={IMAGE_FALLBACK_FORMAT}
-                    width={BLOG_COVER_IMAGE.width}
-                    height={BLOG_COVER_IMAGE.height}
+                    width={Math.min(
+                      BLOG_COVER_IMAGE.width,
+                      post.data.coverImage.width,
+                    )}
                     widths={clampResponsiveWidths(
                       BLOG_COVER_IMAGE.widths,
                       post.data.coverImage.width,

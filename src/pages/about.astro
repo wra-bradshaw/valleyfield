@@ -5,7 +5,6 @@ import Prose from "@/components/Prose.astro";
 import ProsePicture from "@/components/ProsePicture.astro";
 import ValleyfieldName from "@/components/ValleyfieldName.astro";
 import Layout from "@/layouts/Layout.astro";
-import { PROSE_IMAGE } from "@/lib/media";
 import { formatPageTitle } from "@/lib/site";
 ---
 
@@ -18,9 +17,7 @@ import { formatPageTitle } from "@/lib/site";
       <ProsePicture
         src={houseImg}
         alt="Valleyfield house seen through the garden shrubbery"
-        quality={PROSE_IMAGE.defaultQuality}
         priority
-        pictureClass="!mt-0"
       />
 
       <h1>About <ValleyfieldName /></h1>

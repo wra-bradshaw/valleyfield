@@ -8,7 +8,6 @@ import ProsePicture from "@/components/ProsePicture.astro";
 import { buttonVariants } from "@/components/ui/button";
 import Layout from "@/layouts/Layout.astro";
 import { CREDITS } from "@/lib/credits";
-import { PROSE_IMAGE } from "@/lib/media";
 import { formatPageTitle } from "@/lib/site";
 import { cn } from "@/lib/utils";
 ---
@@ -23,16 +22,10 @@ import { cn } from "@/lib/utils";
         <ProsePicture
           src={downstairsImg}
           alt="Downstairs Coach House with table setup"
-          quality={PROSE_IMAGE.defaultQuality}
           priority
-          pictureClass="!mt-0"
         />
 
-        <ProsePicture
-          src={upstairsImg}
-          alt="Upstairs annex to Coach House"
-          quality={PROSE_IMAGE.defaultQuality}
-        />
+        <ProsePicture src={upstairsImg} alt="Upstairs annex to Coach House" />
 
         <h1>Events</h1>
 
