@@ -16,6 +16,12 @@ const turnstileSiteKey =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ??
   (import.meta.env.DEV ? TURNSTILE_DEV_TEST_SITE_KEY : "");
 
+if (!import.meta.env.DEV && !turnstileSiteKey) {
+  console.warn(
+    "[contact] PUBLIC_TURNSTILE_SITE_KEY is unset; the production contact form will render without a Turnstile widget.",
+  );
+}
+
 const poster = await getDayNightPoster();
 ---
 
@@ -31,9 +37,7 @@ const poster = await getDayNightPoster();
     type={`image/${DAY_NIGHT_VIDEO.posterFormat}`}
     fetchpriority="high"
   >
-  {turnstileSiteKey && (
-    <script slot="head" src={TURNSTILE_SCRIPT_URL} async defer />
-  )}
+  {turnstileSiteKey && <script slot="head" src={TURNSTILE_SCRIPT_URL} async />}
 
   <Container size="editorial">
     <div class="flex flex-col gap-8">

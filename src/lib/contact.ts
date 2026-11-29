@@ -1,5 +1,8 @@
 export const CONTACT_API_PATH = "/api/contact";
 
+/** Maximum accepted JSON request body size for `/api/contact` (32 KiB). */
+export const CONTACT_MAX_BODY_BYTES = 32_768;
+
 export const CONTACT_LIMITS = {
   nameMax: 200,
   emailMax: 320,
@@ -15,6 +18,7 @@ export const GUEST_ESTIMATE = {
 
 export const CONTACT_MESSAGES = {
   invalidPayload: "Invalid request payload.",
+  payloadTooLarge: "Your enquiry is too large to process.",
   invalidName: "Please enter your full name.",
   invalidEmail: "Please enter a valid email address.",
   invalidDetails:

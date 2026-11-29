@@ -9,5 +9,10 @@ export const TURNSTILE_SCRIPT_SELECTOR =
 
 export const TURNSTILE_RESPONSE_FIELD = "cf-turnstile-response";
 
+/** Cloudflare's documented maximum Turnstile token length in bytes. */
+export const TURNSTILE_MAX_TOKEN_LENGTH = 2048;
+
+export const TURNSTILE_VERIFY_TIMEOUT_MS = 5000;
+
 /** Cloudflare's documented always-pass Turnstile test site key for local dev. */
 export const TURNSTILE_DEV_TEST_SITE_KEY = "1x00000000000000000000AA";

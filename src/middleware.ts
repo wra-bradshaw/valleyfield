@@ -7,6 +7,26 @@ import {
   serializeError,
 } from "@/lib/logger";
 
+const DYNAMIC_SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+} as const;
+
+function applySecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(DYNAMIC_SECURITY_HEADERS)) {
+    if (!headers.has(name)) {
+      headers.set(name, value);
+    }
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function statusToLogLevel(status: number): LogLevel {
   if (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) return "error";
   if (status >= HTTP_STATUS.BAD_REQUEST) return "warn";
@@ -60,7 +80,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       response.status,
       durationMs,
     );
-    return response;
+    return applySecurityHeaders(response);
   } catch (error) {
     const durationMs = Math.round(performance.now() - startedAt);
     requestLogger.error(

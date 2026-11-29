@@ -1,8 +1,12 @@
 import { type Logger, serializeError } from "./logger";
-import { TURNSTILE_VERIFY_URL } from "./turnstile-config";
+import {
+  TURNSTILE_VERIFY_TIMEOUT_MS,
+  TURNSTILE_VERIFY_URL,
+} from "./turnstile-config";
 
 interface TurnstileVerifyResponse {
   success: boolean;
+  hostname?: string;
   "error-codes"?: string[];
 }
 
@@ -16,6 +20,7 @@ export interface VerifyTurnstileOptions {
   token: string;
   secretKey: string;
   remoteIp: string | null;
+  expectedHostname?: string;
   logger: Logger;
 }
 
@@ -23,6 +28,7 @@ export async function verifyTurnstileToken({
   token,
   secretKey,
   remoteIp,
+  expectedHostname,
   logger,
 }: VerifyTurnstileOptions): Promise<TurnstileVerificationResult> {
   const verifyBody = new URLSearchParams({
@@ -41,6 +47,7 @@ export async function verifyTurnstileToken({
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: verifyBody,
+      signal: AbortSignal.timeout(TURNSTILE_VERIFY_TIMEOUT_MS),
     });
     if (!verifyRes.ok) {
       logger.error(
@@ -71,6 +78,22 @@ export async function verifyTurnstileToken({
       errorCodes: verifyResult["error-codes"] ?? [],
       durationMs: Math.round(performance.now() - verifyStart),
     });
+    return { ok: false, reason: "rejected" };
+  }
+
+  if (
+    expectedHostname &&
+    verifyResult.hostname &&
+    verifyResult.hostname.toLowerCase() !== expectedHostname.toLowerCase()
+  ) {
+    logger.warn(
+      "turnstile.hostname_mismatch",
+      "Turnstile verification hostname mismatch",
+      {
+        expectedHostname,
+        actualHostname: verifyResult.hostname,
+      },
+    );
     return { ok: false, reason: "rejected" };
   }
 
