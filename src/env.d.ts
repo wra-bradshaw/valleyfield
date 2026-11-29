@@ -6,3 +6,9 @@ declare namespace App {
     logger: import("./lib/logger").Logger;
   }
 }
+
+declare namespace Cloudflare {
+  interface Env {
+    TURNSTILE_SECRET_KEY?: string;
+  }
+}

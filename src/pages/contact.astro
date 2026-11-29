@@ -1,25 +1,25 @@
 ---
-import { getImage } from "astro:assets";
-import dayNightPoster from "../assets/images/day-night-poster.avif";
-import ContactForm from "../components/ContactForm.tsx";
-import Container from "../components/Container.astro";
-import DayNightVideo from "../components/DayNightVideo.astro";
-import Prose from "../components/Prose.astro";
-import Layout from "../layouts/Layout.astro";
+import ContactForm from "@/components/ContactForm.tsx";
+import Container from "@/components/Container.astro";
+import DayNightVideo from "@/components/DayNightVideo.astro";
+import Prose from "@/components/Prose.astro";
+import Layout from "@/layouts/Layout.astro";
+import { getDayNightPoster } from "@/lib/day-night-poster";
+import { formatPageTitle } from "@/lib/site";
+import {
+  TURNSTILE_DEV_TEST_SITE_KEY,
+  TURNSTILE_SCRIPT_URL,
+} from "@/lib/turnstile-config";
 
 const turnstileSiteKey =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ??
-  (import.meta.env.DEV ? "1x00000000000000000000AA" : "");
+  (import.meta.env.DEV ? TURNSTILE_DEV_TEST_SITE_KEY : "");
 
-const poster = await getImage({
-  src: dayNightPoster,
-  width: 960,
-  format: "webp",
-});
+const poster = await getDayNightPoster();
 ---
 
 <Layout
-  title="Contact — Valleyfield"
+  title={formatPageTitle("Contact")}
   description="Get in touch about hosting a wedding or catered event at Valleyfield in New Norfolk, Tasmania."
 >
   <link
@@ -31,12 +31,7 @@ const poster = await getImage({
     fetchpriority="high"
   >
   {turnstileSiteKey && (
-    <script
-      slot="head"
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-      async
-      defer
-    />
+    <script slot="head" src={TURNSTILE_SCRIPT_URL} async defer />
   )}
 
   <Container size="editorial">

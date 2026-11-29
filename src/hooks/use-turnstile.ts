@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { TURNSTILE_SCRIPT_SELECTOR } from "@/lib/turnstile-config";
 
 interface TurnstileRenderOptions {
   sitekey: string;
@@ -54,7 +55,7 @@ export function useTurnstile({
         mountWidget();
       } else {
         scriptEl = document.querySelector<HTMLScriptElement>(
-          'script[src*="challenges.cloudflare.com/turnstile"]',
+          TURNSTILE_SCRIPT_SELECTOR,
         );
         scriptEl?.addEventListener("load", mountWidget, { once: true });
       }
