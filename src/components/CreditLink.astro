@@ -1,0 +1,11 @@
+---
+import type { ExternalCredit } from "@/lib/credits";
+
+interface Props {
+  credit: ExternalCredit;
+}
+
+const { credit } = Astro.props;
+---
+
+<a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.name}</a>

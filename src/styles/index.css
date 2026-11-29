@@ -9,6 +9,7 @@
 @source "../components/ui/alert.tsx";
 @source "../components/ui/breadcrumb.tsx";
 @source "../components/ui/button.tsx";
+@source "../components/ui/container.tsx";
 @source "../components/ui/field.tsx";
 @source "../components/ui/input.tsx";
 @source "../components/ui/label.tsx";
