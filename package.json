@@ -21,6 +21,7 @@
     "email:dev": "email dev --dir src/emails",
     "lint": "biome check",
     "fix": "biome check --write",
+    "test": "node --test 'src/**/*.test.ts'",
     "preview": "wrangler types && astro preview",
     "deploy": "pnpm build && wrangler deploy",
     "astro": "astro"
