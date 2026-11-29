@@ -1,4 +1,3 @@
-import { HTTP_STATUS } from "./http";
 import { type Logger, serializeError } from "./logger";
 import { TURNSTILE_VERIFY_URL } from "./turnstile-config";
 
@@ -7,20 +6,17 @@ interface TurnstileVerifyResponse {
   "error-codes"?: string[];
 }
 
+export type TurnstileFailureReason = "rejected" | "upstream_error";
+
 export type TurnstileVerificationResult =
   | { ok: true }
-  | {
-      ok: false;
-      status: typeof HTTP_STATUS.BAD_REQUEST | typeof HTTP_STATUS.BAD_GATEWAY;
-      error: string;
-    };
+  | { ok: false; reason: TurnstileFailureReason };
 
 export interface VerifyTurnstileOptions {
   token: string;
   secretKey: string;
   remoteIp: string | null;
   logger: Logger;
-  failureMessage: string;
 }
 
 export async function verifyTurnstileToken({
@@ -28,7 +24,6 @@ export async function verifyTurnstileToken({
   secretKey,
   remoteIp,
   logger,
-  failureMessage,
 }: VerifyTurnstileOptions): Promise<TurnstileVerificationResult> {
   const verifyBody = new URLSearchParams({
     secret: secretKey,
@@ -56,11 +51,7 @@ export async function verifyTurnstileToken({
           durationMs: Math.round(performance.now() - verifyStart),
         },
       );
-      return {
-        ok: false,
-        status: HTTP_STATUS.BAD_GATEWAY,
-        error: failureMessage,
-      };
+      return { ok: false, reason: "upstream_error" };
     }
     verifyResult = (await verifyRes.json()) as TurnstileVerifyResponse;
   } catch (error) {
@@ -72,11 +63,7 @@ export async function verifyTurnstileToken({
         error: serializeError(error),
       },
     );
-    return {
-      ok: false,
-      status: HTTP_STATUS.BAD_GATEWAY,
-      error: failureMessage,
-    };
+    return { ok: false, reason: "upstream_error" };
   }
 
   if (!verifyResult.success) {
@@ -84,11 +71,7 @@ export async function verifyTurnstileToken({
       errorCodes: verifyResult["error-codes"] ?? [],
       durationMs: Math.round(performance.now() - verifyStart),
     });
-    return {
-      ok: false,
-      status: HTTP_STATUS.BAD_REQUEST,
-      error: failureMessage,
-    };
+    return { ok: false, reason: "rejected" };
   }
 
   return { ok: true };

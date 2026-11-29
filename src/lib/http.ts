@@ -6,8 +6,8 @@ export const HTTP_STATUS = {
   BAD_GATEWAY: 502,
 } as const;
 
-export function jsonResponse(
-  body: Record<string, unknown>,
+export function jsonResponse<T extends Record<string, unknown>>(
+  body: T,
   status: number = HTTP_STATUS.OK,
 ): Response {
   return new Response(JSON.stringify(body), {
@@ -20,7 +20,7 @@ export function jsonResponse(
 
 export function methodNotAllowedResponse(): Response {
   return jsonResponse(
-    { error: "Method not allowed." },
+    { ok: false, error: "Method not allowed." },
     HTTP_STATUS.METHOD_NOT_ALLOWED,
   );
 }

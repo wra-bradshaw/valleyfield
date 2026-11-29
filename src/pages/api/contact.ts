@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import {
   CONTACT_MESSAGES,
+  type ContactApiResponse,
   getFirstContactValidationError,
   parseContactPayload,
 } from "@/lib/contact";
@@ -15,6 +16,10 @@ import { logger as rootLogger, serializeError } from "@/lib/logger";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export const prerender = false;
+
+function contactError(error: string, status: number): Response {
+  return jsonResponse<ContactApiResponse>({ ok: false, error }, status);
+}
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const runtimeEnv = getRuntimeEnv();
@@ -31,8 +36,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         error: serializeError(error),
       },
     );
-    return jsonResponse(
-      { error: CONTACT_MESSAGES.invalidPayload },
+    return contactError(
+      CONTACT_MESSAGES.invalidPayload,
       HTTP_STATUS.BAD_REQUEST,
     );
   }
@@ -43,7 +48,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // Silently ignore bot submissions that fill the honeypot field.
   if (honeypotTriggered) {
     log.info("contact.honeypot.triggered", "Ignored honeypot submission");
-    return jsonResponse({ ok: true });
+    return jsonResponse<ContactApiResponse>({ ok: true });
   }
 
   const turnstileSecretKey = getOptionalEnvString(
@@ -56,16 +61,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
       "TURNSTILE_SECRET_KEY is not configured",
       { missingVar: "TURNSTILE_SECRET_KEY" },
     );
-    return jsonResponse(
-      { error: CONTACT_MESSAGES.turnstileUnconfigured },
+    return contactError(
+      CONTACT_MESSAGES.turnstileUnconfigured,
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     );
   }
 
   if (!turnstileToken) {
     log.warn("contact.turnstile.missing", "Missing Turnstile token");
-    return jsonResponse(
-      { error: CONTACT_MESSAGES.missingTurnstile },
+    return contactError(
+      CONTACT_MESSAGES.missingTurnstile,
       HTTP_STATUS.BAD_REQUEST,
     );
   }
@@ -75,13 +80,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     secretKey: turnstileSecretKey,
     remoteIp: request.headers.get("CF-Connecting-IP"),
     logger: log,
-    failureMessage: CONTACT_MESSAGES.turnstileFailed,
   });
   if (!turnstileResult.ok) {
-    return jsonResponse(
-      { error: turnstileResult.error },
-      turnstileResult.status,
-    );
+    const status =
+      turnstileResult.reason === "upstream_error"
+        ? HTTP_STATUS.BAD_GATEWAY
+        : HTTP_STATUS.BAD_REQUEST;
+    return contactError(CONTACT_MESSAGES.turnstileFailed, status);
   }
 
   const validationFailure = getFirstContactValidationError(enquiry);
@@ -94,10 +99,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         length: validationFailure.length,
       },
     );
-    return jsonResponse(
-      { error: validationFailure.message },
-      HTTP_STATUS.BAD_REQUEST,
-    );
+    return contactError(validationFailure.message, HTTP_STATUS.BAD_REQUEST);
   }
 
   const toEmail = getOptionalEnvString(runtimeEnv, "CONTACT_TO_EMAIL");
@@ -115,8 +117,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         missingSiteUrl: !siteUrl,
       },
     );
-    return jsonResponse(
-      { error: CONTACT_MESSAGES.sendFailed },
+    return contactError(
+      CONTACT_MESSAGES.sendFailed,
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     );
   }
@@ -131,8 +133,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   });
 
   if (!sendResult.ok) {
-    return jsonResponse(
-      { error: CONTACT_MESSAGES.sendFailed },
+    return contactError(
+      CONTACT_MESSAGES.sendFailed,
       HTTP_STATUS.INTERNAL_SERVER_ERROR,
     );
   }
@@ -147,7 +149,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     copyDurationMs: sendResult.copyDurationMs,
   });
 
-  return jsonResponse({ ok: true });
+  return jsonResponse<ContactApiResponse>({ ok: true });
 };
 
 export const ALL: APIRoute = () => methodNotAllowedResponse();

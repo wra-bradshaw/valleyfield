@@ -33,6 +33,8 @@ export const CONTACT_MESSAGES = {
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export type ContactApiResponse = { ok: true } | { ok: false; error: string };
+
 export interface ContactFormValues {
   name: string;
   email: string;

@@ -73,21 +73,33 @@ export async function sendContactEnquiryEmails({
   const entityRefId = crypto.randomUUID();
   const sender = { name: SITE.name, email: fromEmail };
 
+  const buildEmail = (overrides: {
+    to: string | { name: string; email: string };
+    replyTo: { name: string; email: string };
+    extraHeaders?: Record<string, string>;
+  }) => ({
+    from: sender,
+    to: overrides.to,
+    replyTo: overrides.replyTo,
+    subject,
+    headers: {
+      "X-Entity-Ref-ID": entityRefId,
+      ...overrides.extraHeaders,
+    },
+    text: confirmationText,
+    html: confirmationHtml,
+  });
+
   let step: "confirmation" | "copy" = "confirmation";
   const emailStart = performance.now();
 
   try {
-    const confirmationResult = await emailBinding.send({
-      from: sender,
-      to: { name: headerName, email: enquiry.email },
-      replyTo: sender,
-      subject,
-      headers: {
-        "X-Entity-Ref-ID": entityRefId,
-      },
-      text: confirmationText,
-      html: confirmationHtml,
-    });
+    const confirmationResult = await emailBinding.send(
+      buildEmail({
+        to: { name: headerName, email: enquiry.email },
+        replyTo: sender,
+      }),
+    );
     const confirmationMessageId = confirmationResult?.messageId;
     const confirmationDurationMs = Math.round(performance.now() - emailStart);
 
@@ -97,23 +109,18 @@ export async function sendContactEnquiryEmails({
 
     step = "copy";
     const copyStart = performance.now();
-    const copyResult = await emailBinding.send({
-      from: sender,
-      to: toEmail,
-      replyTo: { name: headerName, email: enquiry.email },
-      subject,
-      headers: {
-        "X-Entity-Ref-ID": entityRefId,
-        ...(threadMessageId
+    const copyResult = await emailBinding.send(
+      buildEmail({
+        to: toEmail,
+        replyTo: { name: headerName, email: enquiry.email },
+        extraHeaders: threadMessageId
           ? {
               "In-Reply-To": threadMessageId,
               References: threadMessageId,
             }
-          : {}),
-      },
-      text: confirmationText,
-      html: confirmationHtml,
-    });
+          : undefined,
+      }),
+    );
 
     return {
       ok: true,

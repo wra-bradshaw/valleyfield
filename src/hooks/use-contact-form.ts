@@ -2,6 +2,7 @@ import { type SyntheticEvent, useState } from "react";
 import {
   CONTACT_API_PATH,
   CONTACT_MESSAGES,
+  type ContactApiResponse,
   type ContactFieldErrors,
   type ContactFormValues,
   GUEST_ESTIMATE,
@@ -40,16 +41,19 @@ export function useContactForm({
     if (field in errors) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (submitError) {
+      setSubmitError(null);
+    }
   }
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
 
     const nextErrors = validateContactFields(values);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setSubmitError(null);
-      setSubmitted(false);
       return;
     }
 
@@ -81,13 +85,15 @@ export function useContactForm({
         }),
       });
 
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-      };
+      const data = (await response
+        .json()
+        .catch(() => null)) as ContactApiResponse | null;
 
       if (!response.ok) {
         onResetTurnstile();
-        setSubmitError(data.error ?? CONTACT_MESSAGES.sendRetry);
+        setSubmitError(
+          data && !data.ok ? data.error : CONTACT_MESSAGES.sendRetry,
+        );
         return;
       }
 

@@ -70,12 +70,12 @@ export function serializeError(error: unknown, depth = 0): SerializedError {
   if (typeof error === "object" && error !== null) {
     const record = error as Record<string, unknown>;
     return {
+      ...record,
       name: typeof record.name === "string" ? record.name : "NonErrorObject",
       message:
         typeof record.message === "string"
           ? record.message
           : safeStringify(error),
-      ...record,
     };
   }
 
