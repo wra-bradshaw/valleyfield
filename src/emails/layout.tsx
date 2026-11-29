@@ -1,18 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Body,
-  Container,
-  Head,
-  Html,
-  Img,
-  Link,
-  Preview,
-  pixelBasedPreset,
-  Section,
-  Tailwind,
-  type TailwindConfig,
-  Text,
-} from "react-email";
+import { Body, Container, Head, Html, Img, Link, Preview, pixelBasedPreset, Section, Tailwind, type TailwindConfig, Text } from "react-email";
 
 const DEFAULT_SITE_URL = "https://valleyfieldnewnorfolk.com.au";
 
@@ -47,11 +34,7 @@ export interface ValleyfieldEmailLayoutProps {
   children: ReactNode;
 }
 
-export function ValleyfieldEmailLayout({
-  preview,
-  siteUrl = DEFAULT_SITE_URL,
-  children,
-}: ValleyfieldEmailLayoutProps) {
+export function ValleyfieldEmailLayout({ preview, siteUrl = DEFAULT_SITE_URL, children }: ValleyfieldEmailLayoutProps) {
   const year = new Date().getFullYear();
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
   const wordmarkImgUrl = `${normalizedSiteUrl}/email/valleyfield-wordmark.png`;
@@ -65,59 +48,22 @@ export function ValleyfieldEmailLayout({
           <meta name="supported-color-schemes" content="light" />
         </Head>
         <Preview>{preview}</Preview>
-        <Body className="m-0 bg-background px-4 py-10 font-serif text-foreground">
-          <Container className="mx-auto max-w-[560px] border border-solid border-border-strong bg-card">
-            <Section className="h-[3px] bg-primary" />
+        <Body className="m-0 bg-background p-4 font-serif text-foreground">
+          <Container className="">
+            <Section className="">{children}</Section>
 
-            <Section className="border-0 border-b border-solid border-border px-8 py-6 text-center">
-              <Link
-                href={normalizedSiteUrl}
-                className="inline-block text-[22px] font-semibold text-foreground no-underline"
-              >
-                <Img
-                  src={wordmarkImgUrl}
-                  width={163}
-                  height={30}
-                  alt="Valleyfield"
-                  className="mx-auto block"
-                />
+            <Section className="px-8 py-6 text-center">
+              <Link href={normalizedSiteUrl} className="mb-2 inline-block text-[14px] font-semibold text-foreground no-underline">
+                <Img src={wordmarkImgUrl} width={103} height={19} alt="Valleyfield" className="mx-auto block" />
               </Link>
-            </Section>
-
-            <Section className="px-8 py-7">{children}</Section>
-
-            <Section className="border-0 border-t border-solid border-border bg-muted px-8 py-6 text-center">
-              <Link
-                href={normalizedSiteUrl}
-                className="mb-2 inline-block text-[14px] font-semibold text-foreground no-underline"
-              >
-                <Img
-                  src={wordmarkImgUrl}
-                  width={103}
-                  height={19}
-                  alt="Valleyfield"
-                  className="mx-auto block"
-                />
-              </Link>
-              <Text className="m-0 text-[13px] leading-[20px] text-muted-foreground">
-                120 Hamilton Road, New Norfolk, Tasmania, Australia 7140
-              </Text>
+              <Text className="m-0 text-[13px] leading-[20px] text-muted-foreground">120 Hamilton Road, New Norfolk, Tasmania, Australia 7140</Text>
               <Text className="mx-0 mt-2 mb-0 text-[13px] leading-[20px] text-muted-foreground">
-                Visits by{" "}
-                <Link
-                  href={`${normalizedSiteUrl}/contact`}
-                  className="text-primary underline"
-                >
+                Visits by <Link href={`${normalizedSiteUrl}/contact`} className="text-primary underline">
                   appointment
-                </Link>{" "}
-                only.
+                </Link> only.
               </Text>
               <Text className="mx-0 mt-3 mb-0 text-[12px] leading-[18px] text-subtle-foreground">
-                &copy; {year} Valleyfield &middot;{" "}
-                <Link
-                  href={normalizedSiteUrl}
-                  className="text-subtle-foreground underline"
-                >
+                &copy; {year} Valleyfield &middot; <Link href={normalizedSiteUrl} className="text-subtle-foreground underline">
                   {displayHost}
                 </Link>
               </Text>
