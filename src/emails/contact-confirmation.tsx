@@ -16,14 +16,14 @@ export function ContactConfirmationEmail({
 }: ContactConfirmationEmailProps) {
   return (
     <ValleyfieldEmailLayout
-      preview="Thank you for getting in touch about hosting an event at Valleyfield."
+      preview="This email is to confirm your enquiry about hosting an event at Valleyfield."
       siteUrl={siteUrl}
     >
       <Heading
         as="h1"
         className="mx-0 mt-0 mb-5 text-[24px] font-normal leading-[32px] text-foreground"
       >
-        We have received your enquiry
+        Enquiry confirmation
       </Heading>
 
       <Text className="mx-0 mt-0 mb-4 text-[16px] leading-[26px] text-foreground">
@@ -31,9 +31,9 @@ export function ContactConfirmationEmail({
       </Text>
 
       <Text className="mx-0 mt-0 mb-6 text-[16px] leading-[26px] text-foreground">
-        Thank you for getting in touch about hosting an event at Valleyfield. We
-        have received your enquiry and you can expect to receive a response in
-        the coming weeks.
+        This email is to confirm your enquiry about hosting an event at
+        Valleyfield. Thank you for getting in touch. You can expect a response
+        in the coming weeks.
       </Text>
 
       <Section className="mb-6 border border-solid border-border bg-background p-4">
