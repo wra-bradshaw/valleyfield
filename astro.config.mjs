@@ -5,7 +5,7 @@ import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
-import { rehypeResponsiveImages } from "./src/lib/rehype-responsive-images";
+import { rehypeResponsiveImages } from "./src/lib/build/rehype-responsive-images";
 
 export default defineConfig({
   adapter: cloudflare({

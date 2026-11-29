@@ -1,11 +1,11 @@
 import { defineMiddleware } from "astro:middleware";
-import { HTTP_STATUS } from "@/lib/http";
 import {
   type Logger,
   type LogLevel,
   logger,
   serializeError,
 } from "@/lib/logger";
+import { HTTP_STATUS } from "@/lib/server/http";
 
 const DYNAMIC_SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",

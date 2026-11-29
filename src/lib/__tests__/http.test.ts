@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isValidHttpUrl, readBoundedJsonBody } from "../http.ts";
+import { isValidHttpUrl, readBoundedJsonBody } from "../server/http.ts";
 
 describe("isValidHttpUrl", () => {
   it("accepts http and https URLs", () => {

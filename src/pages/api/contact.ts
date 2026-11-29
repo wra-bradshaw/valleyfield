@@ -6,17 +6,20 @@ import {
   getFirstContactValidationError,
   parseContactPayload,
 } from "@/lib/contact";
-import { getEmailDomain, sendContactEnquiryEmails } from "@/lib/contact-email";
-import { getOptionalEnvString, getRuntimeEnv } from "@/lib/env";
+import { logger as rootLogger, serializeError } from "@/lib/logger";
+import {
+  getEmailDomain,
+  sendContactEnquiryEmails,
+} from "@/lib/server/contact-email";
+import { getOptionalEnvString, getRuntimeEnv } from "@/lib/server/env";
 import {
   HTTP_STATUS,
   isValidHttpUrl,
   jsonResponse,
   methodNotAllowedResponse,
   readBoundedJsonBody,
-} from "@/lib/http";
-import { logger as rootLogger, serializeError } from "@/lib/logger";
-import { verifyTurnstileToken } from "@/lib/turnstile";
+} from "@/lib/server/http";
+import { verifyTurnstileToken } from "@/lib/server/turnstile";
 import { TURNSTILE_MAX_TOKEN_LENGTH } from "@/lib/turnstile-config";
 
 export const prerender = false;

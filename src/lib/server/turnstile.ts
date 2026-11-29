@@ -1,8 +1,8 @@
-import { type Logger, serializeError } from "./logger";
+import { type Logger, serializeError } from "../logger";
 import {
   TURNSTILE_VERIFY_TIMEOUT_MS,
   TURNSTILE_VERIFY_URL,
-} from "./turnstile-config";
+} from "../turnstile-config";
 
 interface TurnstileVerifyResponse {
   success: boolean;

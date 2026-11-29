@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
-import { readImageWidth } from "../image-dimensions.ts";
+import { readImageWidth } from "../build/image-dimensions.ts";
 import { clampResponsiveWidths } from "../media.ts";
 
 describe("clampResponsiveWidths", () => {

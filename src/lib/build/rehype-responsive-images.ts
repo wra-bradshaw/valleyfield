@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
+import { clampResponsiveWidths, PROSE_IMAGE } from "../media";
 import { readImageWidth } from "./image-dimensions";
-import { clampResponsiveWidths, PROSE_IMAGE } from "./media";
 
 interface HastElement {
   type: "element";
