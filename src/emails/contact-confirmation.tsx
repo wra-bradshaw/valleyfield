@@ -5,15 +5,20 @@ export interface ContactConfirmationEmailProps {
   name: string;
   guestsLine: string;
   details: string;
+  siteUrl?: string;
 }
 
 export function ContactConfirmationEmail({
   name,
   guestsLine,
   details,
+  siteUrl,
 }: ContactConfirmationEmailProps) {
   return (
-    <ValleyfieldEmailLayout preview="Thank you for getting in touch about hosting an event at Valleyfield.">
+    <ValleyfieldEmailLayout
+      preview="Thank you for getting in touch about hosting an event at Valleyfield."
+      siteUrl={siteUrl}
+    >
       <Heading
         as="h1"
         className="mx-0 mt-0 mb-5 text-[24px] font-semibold leading-[32px] text-foreground"

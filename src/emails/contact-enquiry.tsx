@@ -6,6 +6,7 @@ export interface ContactEnquiryEmailProps {
   email: string;
   guestsLine: string;
   details: string;
+  siteUrl?: string;
 }
 
 export function ContactEnquiryEmail({
@@ -13,10 +14,12 @@ export function ContactEnquiryEmail({
   email,
   guestsLine,
   details,
+  siteUrl,
 }: ContactEnquiryEmailProps) {
   return (
     <ValleyfieldEmailLayout
       preview={`New event enquiry from ${name} (${guestsLine})`}
+      siteUrl={siteUrl}
     >
       <Heading
         as="h1"

@@ -10,6 +10,7 @@ export const prerender = false;
 
 interface ContactEnv {
   EMAIL?: SendEmail;
+  SITE_URL?: string;
   CONTACT_TO_EMAIL?: string;
   CONTACT_FROM_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
@@ -245,6 +246,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     "Visits by appointment only.",
   ].join("\n");
 
+  const siteUrl = cfEnv.SITE_URL ?? "https://valleyfieldnewnorfolk.com.au";
+
   const [enquiryHtml, confirmationHtml] = await Promise.all([
     render(
       createElement(ContactEnquiryEmail, {
@@ -252,6 +255,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         email,
         guestsLine,
         details,
+        siteUrl,
       }),
     ),
     render(
@@ -259,6 +263,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         name,
         guestsLine,
         details,
+        siteUrl,
       }),
     ),
   ]);

@@ -14,8 +14,7 @@ import {
   Text,
 } from "react-email";
 
-const SITE_URL = "https://valleyfieldnewnorfolk.com.au";
-const WORDMARK_IMG_URL = `${SITE_URL}/email/valleyfield-wordmark.png`;
+const DEFAULT_SITE_URL = "https://valleyfieldnewnorfolk.com.au";
 
 const emailTailwindConfig: TailwindConfig = {
   presets: [pixelBasedPreset],
@@ -44,14 +43,19 @@ const emailTailwindConfig: TailwindConfig = {
 
 export interface ValleyfieldEmailLayoutProps {
   preview: string;
+  siteUrl?: string;
   children: ReactNode;
 }
 
 export function ValleyfieldEmailLayout({
   preview,
+  siteUrl = DEFAULT_SITE_URL,
   children,
 }: ValleyfieldEmailLayoutProps) {
   const year = new Date().getFullYear();
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const wordmarkImgUrl = `${normalizedSiteUrl}/email/valleyfield-wordmark.png`;
+  const displayHost = new URL(normalizedSiteUrl).host;
 
   return (
     <Html lang="en">
@@ -67,11 +71,11 @@ export function ValleyfieldEmailLayout({
 
             <Section className="border-0 border-b border-solid border-border px-8 py-6 text-center">
               <Link
-                href={SITE_URL}
+                href={normalizedSiteUrl}
                 className="inline-block text-[22px] font-semibold text-foreground no-underline"
               >
                 <Img
-                  src={WORDMARK_IMG_URL}
+                  src={wordmarkImgUrl}
                   width={163}
                   height={30}
                   alt="Valleyfield"
@@ -84,11 +88,11 @@ export function ValleyfieldEmailLayout({
 
             <Section className="border-0 border-t border-solid border-border bg-muted px-8 py-6 text-center">
               <Link
-                href={SITE_URL}
+                href={normalizedSiteUrl}
                 className="mb-2 inline-block text-[14px] font-semibold text-foreground no-underline"
               >
                 <Img
-                  src={WORDMARK_IMG_URL}
+                  src={wordmarkImgUrl}
                   width={103}
                   height={19}
                   alt="Valleyfield"
@@ -101,7 +105,7 @@ export function ValleyfieldEmailLayout({
               <Text className="mx-0 mt-2 mb-0 text-[13px] leading-[20px] text-muted-foreground">
                 Visits by{" "}
                 <Link
-                  href={`${SITE_URL}/contact`}
+                  href={`${normalizedSiteUrl}/contact`}
                   className="text-primary underline"
                 >
                   appointment
@@ -111,10 +115,10 @@ export function ValleyfieldEmailLayout({
               <Text className="mx-0 mt-3 mb-0 text-[12px] leading-[18px] text-subtle-foreground">
                 &copy; {year} Valleyfield &middot;{" "}
                 <Link
-                  href={SITE_URL}
+                  href={normalizedSiteUrl}
                   className="text-subtle-foreground underline"
                 >
-                  valleyfieldnewnorfolk.com.au
+                  {displayHost}
                 </Link>
               </Text>
             </Section>
