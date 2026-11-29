@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 
 const codeBlockVariants = cva(
@@ -92,20 +93,12 @@ function CodeBlockCopyButton({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
-  const [copied, setCopied] = React.useState(false)
-
-  React.useEffect(() => {
-    if (!copied) {
-      return
-    }
-
-    const timeout = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timeout)
-  }, [copied])
+  const { copied, copy, triggerRef } = useCopyToClipboard()
 
   return (
     <>
       <Button
+        ref={triggerRef}
         data-slot="code-block-copy-button"
         data-copied={copied || undefined}
         variant={variant}
@@ -114,10 +107,7 @@ function CodeBlockCopyButton({
         className={cn(className)}
         onClick={(event) => {
           onClick?.(event)
-          navigator.clipboard
-            .writeText(value)
-            .then(() => setCopied(true))
-            .catch(() => {})
+          copy(value)
         }}
         {...props}
       >

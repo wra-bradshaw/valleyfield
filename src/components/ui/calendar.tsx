@@ -184,13 +184,16 @@ function CalendarDayButton({
   const dayLabel = props["aria-label"]
   const dayNumber = String(day.date.getDate())
 
-  const ref = React.useRef<HTMLButtonElement>(null)
-  React.useEffect(() => {
-    if (modifiers.focused) ref.current?.focus()
-  }, [modifiers.focused])
+  const focusRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (modifiers.focused) node?.focus()
+    },
+    [modifiers.focused]
+  )
 
   return (
     <Button
+      ref={focusRef}
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(locale?.code)}
