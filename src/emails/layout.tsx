@@ -1,5 +1,18 @@
 import type { ReactNode } from "react";
-import { Body, Container, Head, Html, Img, Link, Preview, pixelBasedPreset, Section, Tailwind, type TailwindConfig, Text } from "react-email";
+import {
+  Body,
+  Container,
+  Head,
+  Html,
+  Img,
+  Link,
+  Preview,
+  pixelBasedPreset,
+  Section,
+  Tailwind,
+  type TailwindConfig,
+  Text,
+} from "react-email";
 
 const DEFAULT_SITE_URL = "https://valleyfieldnewnorfolk.com.au";
 
@@ -34,7 +47,11 @@ export interface ValleyfieldEmailLayoutProps {
   children: ReactNode;
 }
 
-export function ValleyfieldEmailLayout({ preview, siteUrl = DEFAULT_SITE_URL, children }: ValleyfieldEmailLayoutProps) {
+export function ValleyfieldEmailLayout({
+  preview,
+  siteUrl = DEFAULT_SITE_URL,
+  children,
+}: ValleyfieldEmailLayoutProps) {
   const year = new Date().getFullYear();
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
   const wordmarkImgUrl = `${normalizedSiteUrl}/email/valleyfield-wordmark.png`;
@@ -53,17 +70,37 @@ export function ValleyfieldEmailLayout({ preview, siteUrl = DEFAULT_SITE_URL, ch
             <Section className="">{children}</Section>
 
             <Section className="px-8 py-6 text-center">
-              <Link href={normalizedSiteUrl} className="mb-2 inline-block text-[14px] font-semibold text-foreground no-underline">
-                <Img src={wordmarkImgUrl} width={103} height={19} alt="Valleyfield" className="mx-auto block" />
+              <Link
+                href={normalizedSiteUrl}
+                className="mb-2 inline-block text-[14px] font-semibold text-foreground no-underline"
+              >
+                <Img
+                  src={wordmarkImgUrl}
+                  width={103}
+                  height={19}
+                  alt="Valleyfield"
+                  className="mx-auto block"
+                />
               </Link>
-              <Text className="m-0 text-[13px] leading-[20px] text-muted-foreground">120 Hamilton Road, New Norfolk, Tasmania, Australia 7140</Text>
+              <Text className="m-0 text-[13px] leading-[20px] text-muted-foreground">
+                120 Hamilton Road, New Norfolk, Tasmania, Australia 7140
+              </Text>
               <Text className="mx-0 mt-2 mb-0 text-[13px] leading-[20px] text-muted-foreground">
-                Visits by <Link href={`${normalizedSiteUrl}/contact`} className="text-primary underline">
+                Visits by{" "}
+                <Link
+                  href={`${normalizedSiteUrl}/contact`}
+                  className="text-primary underline"
+                >
                   appointment
-                </Link> only.
+                </Link>{" "}
+                only.
               </Text>
               <Text className="mx-0 mt-3 mb-0 text-[12px] leading-[18px] text-subtle-foreground">
-                &copy; {year} Valleyfield &middot; <Link href={normalizedSiteUrl} className="text-subtle-foreground underline">
+                &copy; {year} Valleyfield &middot;{" "}
+                <Link
+                  href={normalizedSiteUrl}
+                  className="text-subtle-foreground underline"
+                >
                   {displayHost}
                 </Link>
               </Text>
