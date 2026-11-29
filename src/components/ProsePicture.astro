@@ -11,10 +11,12 @@ import {
 interface Props {
   src: ImageMetadata;
   alt: string;
+  maxWidth?: number;
   widths?: readonly number[];
   sizes?: string;
   quality?: number;
   priority?: boolean;
+  loading?: "eager" | "lazy";
   class?: string;
   pictureClass?: string;
 }
@@ -22,16 +24,18 @@ interface Props {
 const {
   src,
   alt,
+  maxWidth = PROSE_IMAGE.maxWidth,
   widths = PROSE_IMAGE.widths,
   sizes = PROSE_IMAGE.sizes,
   quality,
   priority = false,
+  loading,
   class: className,
   pictureClass,
 } = Astro.props;
 
 const resolvedWidths = clampResponsiveWidths(widths, src.width);
-const displayWidth = Math.min(PROSE_IMAGE.maxWidth, src.width);
+const displayWidth = Math.min(maxWidth, src.width);
 ---
 
 <Picture
@@ -44,6 +48,7 @@ const displayWidth = Math.min(PROSE_IMAGE.maxWidth, src.width);
   sizes={sizes}
   quality={quality}
   priority={priority}
+  loading={loading}
   class={className}
   pictureAttributes={pictureClass ? { class: pictureClass } : undefined}
 />

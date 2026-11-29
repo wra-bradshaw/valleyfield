@@ -1,6 +1,8 @@
 ---
+import { buttonVariants } from "@/components/ui/button";
 import { getDayNightPoster } from "@/lib/day-night-poster";
 import { DAY_NIGHT_VIDEO } from "@/lib/media";
+import { cn } from "@/lib/utils";
 
 interface Props {
   class?: string;
@@ -45,7 +47,10 @@ const poster = posterProp ?? (await getDayNightPoster()).src;
     data-day-night-toggle
     aria-label="Pause time-lapse video"
     aria-pressed="false"
-    class="absolute right-3 bottom-3 inline-flex min-h-9 min-w-9 items-center justify-center border border-border-strong bg-card/90 px-2.5 text-xs font-medium text-foreground backdrop-blur-xs outline-none motion-safe:transition-colors hover:bg-card focus-ring"
+    class={cn(
+      buttonVariants({ variant: "outline", size: "sm" }),
+      "absolute right-3 bottom-3 bg-card/90 backdrop-blur-xs",
+    )}
   >
     Pause
   </button>

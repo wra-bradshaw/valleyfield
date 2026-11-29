@@ -3,7 +3,7 @@ import gardenHouseImg from "@/assets/images/garden-house.jpg";
 import heroLandscapeImg from "@/assets/images/hero-coach-house-landscape.jpg";
 import heroPortraitImg from "@/assets/images/hero-coach-house-portrait.jpg";
 import Container from "@/components/Container.astro";
-import ProgressiveImage from "@/components/ProgressiveImage.astro";
+import HeroPicture from "@/components/HeroPicture.astro";
 import Prose from "@/components/Prose.astro";
 import ProsePicture from "@/components/ProsePicture.astro";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,7 +27,7 @@ const HERO_TOP_FADE = `linear-gradient(to bottom, ${THEME_COLORS.heroSky} 0%, ${
     aria-label="Valleyfield Coach House courtyard"
     class="relative isolate h-[74svh] overflow-hidden sm:h-[78svh]"
   >
-    <ProgressiveImage
+    <HeroPicture
       src={heroLandscapeImg}
       portraitSrc={heroPortraitImg}
       alt="The historic sandstone Coach House at Valleyfield with open timber doors, fire pits in the gravel courtyard, and climbing roses."
