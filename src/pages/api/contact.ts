@@ -45,6 +45,13 @@ function getEmailDomain(address: string): string | undefined {
   return atIndex > -1 ? address.slice(atIndex + 1).toLowerCase() : undefined;
 }
 
+function formatMessageId(messageId: string): string {
+  const trimmed = messageId.trim();
+  return trimmed.startsWith("<") && trimmed.endsWith(">")
+    ? trimmed
+    : `<${trimmed}>`;
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   const cfEnv = env as unknown as ContactEnv;
   const log = (locals.logger ?? rootLogger).child({ component: "contact_api" });
@@ -238,30 +245,63 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }),
   );
 
+  let step: "confirmation" | "copy" = "confirmation";
   const emailStart = performance.now();
   let confirmationDurationMs = 0;
+  let copyDurationMs = 0;
   let confirmationMessageId: string | undefined;
+  let copyMessageId: string | undefined;
 
   const headerName = name.replace(/[\r\n]+/g, " ");
   const subject = `Valleyfield event enquiry — ${headerName}`;
-  const includeBcc = toEmail.toLowerCase() !== email.toLowerCase();
+  const entityRefId = crypto.randomUUID();
 
   try {
     const confirmationResult = await cfEnv.EMAIL.send({
       from: { name: "Valleyfield", email: fromEmail },
       to: { name: headerName, email },
-      ...(includeBcc ? { bcc: toEmail } : {}),
       replyTo: { name: "Valleyfield", email: fromEmail },
       subject,
+      headers: {
+        "X-Entity-Ref-ID": entityRefId,
+      },
       text: confirmationText,
       html: confirmationHtml,
     });
     confirmationMessageId = confirmationResult?.messageId;
     confirmationDurationMs = Math.round(performance.now() - emailStart);
+
+    const threadMessageId = confirmationMessageId
+      ? formatMessageId(confirmationMessageId)
+      : undefined;
+
+    step = "copy";
+    const copyStart = performance.now();
+    const copyResult = await cfEnv.EMAIL.send({
+      from: { name: "Valleyfield", email: fromEmail },
+      to: toEmail,
+      replyTo: { name: headerName, email },
+      subject,
+      headers: {
+        "X-Entity-Ref-ID": entityRefId,
+        ...(threadMessageId
+          ? {
+              "In-Reply-To": threadMessageId,
+              References: threadMessageId,
+            }
+          : {}),
+      },
+      text: confirmationText,
+      html: confirmationHtml,
+    });
+    copyMessageId = copyResult?.messageId;
+    copyDurationMs = Math.round(performance.now() - copyStart);
   } catch (error) {
     log.error("contact.email.send_failed", "Failed to send contact email", {
+      step,
       fromEmail,
-      recipientDomain: getEmailDomain(email),
+      recipientDomain:
+        step === "copy" ? getEmailDomain(toEmail) : getEmailDomain(email),
       durationMs: Math.round(performance.now() - emailStart),
       error: serializeError(error),
     });
@@ -274,12 +314,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  log.info("contact.submitted", "Contact confirmation sent", {
+  log.info("contact.submitted", "Contact confirmation emails sent", {
     guests,
     detailsLength: details.length,
     recipientDomain: getEmailDomain(email),
     confirmationMessageId,
+    copyMessageId,
     confirmationDurationMs,
+    copyDurationMs,
   });
 
   return json({ ok: true });
