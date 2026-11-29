@@ -1,11 +1,13 @@
 import contactConfirmationTemplate from "@/emails/.generated/contact-confirmation.html?raw";
+import contactOwnerTemplate from "@/emails/.generated/contact-owner.html?raw";
 import {
   formatGuestEstimate,
   type SanitizedContactEnquiry,
 } from "@/lib/contact";
 import {
-  formatContactConfirmationHtml,
   formatContactConfirmationText,
+  formatContactEmailHtml,
+  formatContactOwnerText,
 } from "@/lib/email-template";
 import { type Logger, serializeError } from "@/lib/logger";
 import { SITE } from "@/lib/site";
@@ -21,23 +23,16 @@ export interface SendContactEmailsOptions {
 
 export interface SendContactEmailsResult {
   ok: true;
+  ownerMessageId?: string;
   confirmationMessageId?: string;
-  copyMessageId?: string;
-  copyFailed?: boolean;
+  confirmationFailed?: boolean;
+  ownerDurationMs: number;
   confirmationDurationMs: number;
-  copyDurationMs: number;
 }
 
 export function getEmailDomain(address: string): string | undefined {
   const atIndex = address.lastIndexOf("@");
   return atIndex > -1 ? address.slice(atIndex + 1).toLowerCase() : undefined;
-}
-
-function formatMessageId(messageId: string): string {
-  const trimmed = messageId.trim();
-  return trimmed.startsWith("<") && trimmed.endsWith(">")
-    ? trimmed
-    : `<${trimmed}>`;
 }
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: intentionally stripping ASCII control chars from email headers
@@ -56,27 +51,37 @@ export async function sendContactEnquiryEmails({
   logger,
 }: SendContactEmailsOptions): Promise<SendContactEmailsResult | { ok: false }> {
   const guestsLine = formatGuestEstimate(enquiry.guests);
+  const ownerText = formatContactOwnerText({
+    name: enquiry.name,
+    email: enquiry.email,
+    guestsLine,
+    details: enquiry.details,
+  });
   const confirmationText = formatContactConfirmationText({
     name: enquiry.name,
     guestsLine,
     details: enquiry.details,
   });
 
+  let ownerHtml: string;
   let confirmationHtml: string;
   try {
-    confirmationHtml = formatContactConfirmationHtml(
+    const templateValues = {
+      name: enquiry.name,
+      email: enquiry.email,
+      guestsLine,
+      details: enquiry.details,
+      siteUrl,
+    };
+    ownerHtml = formatContactEmailHtml(contactOwnerTemplate, templateValues);
+    confirmationHtml = formatContactEmailHtml(
       contactConfirmationTemplate,
-      {
-        name: enquiry.name,
-        guestsLine,
-        details: enquiry.details,
-        siteUrl,
-      },
+      templateValues,
     );
   } catch (error) {
     logger.error(
       "contact.email.render_failed",
-      "Failed to format contact confirmation email",
+      "Failed to format contact emails",
       { error: serializeError(error) },
     );
     return { ok: false };
@@ -87,94 +92,83 @@ export async function sendContactEnquiryEmails({
   const entityRefId = crypto.randomUUID();
   const sender = { name: SITE.name, email: fromEmail };
 
-  const buildEmail = (overrides: {
-    to: string | { name: string; email: string };
-    replyTo: { name: string; email: string };
-    extraHeaders?: Record<string, string>;
-  }) => ({
-    from: sender,
-    to: overrides.to,
-    replyTo: overrides.replyTo,
-    subject,
-    headers: {
-      "X-Entity-Ref-ID": entityRefId,
-      ...overrides.extraHeaders,
-    },
-    text: confirmationText,
-    html: confirmationHtml,
-  });
-
-  const emailStart = performance.now();
-  let confirmationMessageId: string | undefined;
-  let confirmationDurationMs = 0;
+  // Deliver the owner notification first so an enquiry is never silently lost
+  // while the guest is told to expect a reply.
+  const ownerStart = performance.now();
+  let ownerMessageId: string | undefined;
+  let ownerDurationMs = 0;
 
   try {
-    const confirmationResult = await emailBinding.send(
-      buildEmail({
-        to: { name: headerName, email: enquiry.email },
-        replyTo: sender,
-      }),
-    );
-    confirmationMessageId = confirmationResult?.messageId;
-    confirmationDurationMs = Math.round(performance.now() - emailStart);
-  } catch (error) {
-    logger.error("contact.email.send_failed", "Failed to send contact email", {
-      step: "confirmation",
-      fromEmail,
-      recipientDomain: getEmailDomain(enquiry.email),
-      durationMs: Math.round(performance.now() - emailStart),
-      error: serializeError(error),
+    const ownerResult = await emailBinding.send({
+      from: sender,
+      to: toEmail,
+      replyTo: { name: headerName, email: enquiry.email },
+      subject,
+      headers: {
+        "X-Entity-Ref-ID": entityRefId,
+      },
+      text: ownerText,
+      html: ownerHtml,
     });
+    ownerMessageId = ownerResult?.messageId;
+    ownerDurationMs = Math.round(performance.now() - ownerStart);
+  } catch (error) {
+    logger.error(
+      "contact.email.send_failed",
+      "Failed to send owner enquiry email",
+      {
+        step: "owner",
+        fromEmail,
+        recipientDomain: getEmailDomain(toEmail),
+        durationMs: Math.round(performance.now() - ownerStart),
+        error: serializeError(error),
+      },
+    );
     return { ok: false };
   }
 
-  const threadMessageId = confirmationMessageId
-    ? formatMessageId(confirmationMessageId)
-    : undefined;
-
-  const copyStart = performance.now();
+  const confirmationStart = performance.now();
   try {
-    const copyResult = await emailBinding.send(
-      buildEmail({
-        to: toEmail,
-        replyTo: { name: headerName, email: enquiry.email },
-        extraHeaders: threadMessageId
-          ? {
-              "In-Reply-To": threadMessageId,
-              References: threadMessageId,
-            }
-          : undefined,
-      }),
-    );
+    const confirmationResult = await emailBinding.send({
+      from: sender,
+      to: { name: headerName, email: enquiry.email },
+      replyTo: sender,
+      subject,
+      headers: {
+        "X-Entity-Ref-ID": entityRefId,
+      },
+      text: confirmationText,
+      html: confirmationHtml,
+    });
 
     return {
       ok: true,
-      confirmationMessageId,
-      copyMessageId: copyResult?.messageId,
-      confirmationDurationMs,
-      copyDurationMs: Math.round(performance.now() - copyStart),
+      ownerMessageId,
+      confirmationMessageId: confirmationResult?.messageId,
+      ownerDurationMs,
+      confirmationDurationMs: Math.round(performance.now() - confirmationStart),
     };
   } catch (error) {
-    // Confirmation was already delivered to the guest; log loudly for owner
-    // recovery without forcing a retry that would send duplicate confirmations.
+    // Owner already received the enquiry; log loudly without forcing a retry
+    // that would send a duplicate enquiry to the owner's inbox.
     logger.error(
-      "contact.email.copy_failed",
-      "Guest confirmation sent, but owner copy failed",
+      "contact.email.confirmation_failed",
+      "Owner enquiry delivered, but guest confirmation failed",
       {
-        step: "copy",
+        step: "confirmation",
         fromEmail,
-        recipientDomain: getEmailDomain(toEmail),
-        confirmationMessageId,
-        durationMs: Math.round(performance.now() - copyStart),
+        recipientDomain: getEmailDomain(enquiry.email),
+        ownerMessageId,
+        durationMs: Math.round(performance.now() - confirmationStart),
         error: serializeError(error),
       },
     );
     return {
       ok: true,
-      confirmationMessageId,
-      copyFailed: true,
-      confirmationDurationMs,
-      copyDurationMs: Math.round(performance.now() - copyStart),
+      ownerMessageId,
+      confirmationFailed: true,
+      ownerDurationMs,
+      confirmationDurationMs: Math.round(performance.now() - confirmationStart),
     };
   }
 }

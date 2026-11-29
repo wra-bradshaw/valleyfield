@@ -168,15 +168,15 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     );
   }
 
-  log.info("contact.submitted", "Contact confirmation emails processed", {
+  log.info("contact.submitted", "Contact enquiry emails processed", {
     guests: enquiry.guests,
     detailsLength: enquiry.details.length,
     recipientDomain: getEmailDomain(enquiry.email),
+    ownerMessageId: sendResult.ownerMessageId,
     confirmationMessageId: sendResult.confirmationMessageId,
-    copyMessageId: sendResult.copyMessageId,
-    copyFailed: sendResult.copyFailed ?? false,
+    confirmationFailed: sendResult.confirmationFailed ?? false,
+    ownerDurationMs: sendResult.ownerDurationMs,
     confirmationDurationMs: sendResult.confirmationDurationMs,
-    copyDurationMs: sendResult.copyDurationMs,
   });
 
   return jsonResponse<ContactApiResponse>({ ok: true });
