@@ -28,10 +28,10 @@ function applySecurityHeaders(response: Response): Response {
   });
 }
 
-function statusToLogLevel(status: number): LogLevel {
+function statusToLogLevel(status: number): LogLevel | null {
   if (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) return "error";
   if (status >= HTTP_STATUS.BAD_REQUEST) return "warn";
-  return "info";
+  return null;
 }
 
 function logHttpRequest(
@@ -42,6 +42,8 @@ function logHttpRequest(
   durationMs: number,
 ): void {
   const level = statusToLogLevel(status);
+  if (!level) return;
+
   requestLogger[level]("http.request", `${method} ${pathname} -> ${status}`, {
     status,
     durationMs,
