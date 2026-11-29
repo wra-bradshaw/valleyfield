@@ -1,8 +1,6 @@
 ---
-import { buttonVariants } from "@/components/ui/button";
 import { getDayNightPoster } from "@/lib/day-night-poster";
 import { DAY_NIGHT_VIDEO } from "@/lib/media";
-import { cn } from "@/lib/utils";
 
 interface Props {
   class?: string;
@@ -14,7 +12,6 @@ const poster = posterProp ?? (await getDayNightPoster()).src;
 ---
 
 <div
-  data-day-night-container
   class:list={[
     "relative aspect-4/3 w-full bg-muted sm:left-1/2 sm:w-[min(92vw,48rem)] sm:min-w-full sm:max-w-none sm:-translate-x-1/2",
     className,
@@ -41,71 +38,21 @@ const poster = posterProp ?? (await getDayNightPoster()).src;
       />
     ))}
   </video>
-
-  <button
-    type="button"
-    data-day-night-toggle
-    aria-label="Pause time-lapse video"
-    aria-pressed="false"
-    class={cn(
-      buttonVariants({ variant: "outline", size: "sm" }),
-      "absolute right-3 bottom-3 bg-card/90 backdrop-blur-xs",
-    )}
-  >
-    Pause
-  </button>
 </div>
 
 <script>
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-for (const container of document.querySelectorAll<HTMLElement>(
-  "[data-day-night-container]",
+for (const video of document.querySelectorAll<HTMLVideoElement>(
+  "video[data-day-night-video]",
 )) {
-  const video = container.querySelector<HTMLVideoElement>(
-    "video[data-day-night-video]",
-  );
-  const toggle = container.querySelector<HTMLButtonElement>(
-    "button[data-day-night-toggle]",
-  );
-  if (!video || !toggle) continue;
-
-  let userPaused = false;
-
-  const updateToggle = (paused: boolean) => {
-    toggle.textContent = paused ? "Play" : "Pause";
-    toggle.setAttribute(
-      "aria-label",
-      paused ? "Play time-lapse video" : "Pause time-lapse video",
-    );
-    toggle.setAttribute("aria-pressed", String(paused));
-  };
-
   const sync = () => {
-    if (reducedMotion.matches || userPaused) {
+    if (reducedMotion.matches) {
       video.pause();
-      updateToggle(true);
       return;
     }
-    video
-      .play()
-      .then(() => updateToggle(false))
-      .catch(() => updateToggle(true));
+    video.play().catch(() => {});
   };
-
-  toggle.addEventListener("click", () => {
-    if (video.paused) {
-      userPaused = false;
-      video
-        .play()
-        .then(() => updateToggle(false))
-        .catch(() => updateToggle(true));
-    } else {
-      userPaused = true;
-      video.pause();
-      updateToggle(true);
-    }
-  });
 
   const start = () => {
     sync();
