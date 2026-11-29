@@ -27,7 +27,7 @@
   },
   "vars": {
     "SITE_URL": "https://valleyfield.will-bradshaw50.workers.dev",
-    "CONTACT_TO_EMAIL": "valleyfieldem@gmail.com",
+    "CONTACT_TO_EMAIL": "will.bradshaw50@gmail.com",
     "CONTACT_FROM_EMAIL": "enquires@valleyfieldnewnorfolk.com.au"
   },
   "send_email": [
