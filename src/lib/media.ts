@@ -34,17 +34,17 @@ export const DAY_NIGHT_VIDEO = {
     "Slow day-to-night time-lapse of the historic Valleyfield hop kiln and sandstone Coach House",
   sources: [
     {
-      src: "/video/day-night-1440.webm",
-      type: 'video/webm; codecs="av01.0.08M.08"',
+      src: "/video/day-night-1440-av1.mp4",
+      type: 'video/mp4; codecs="av01.0.09M.08"',
       media: "(min-width: 768px)",
     },
     {
-      src: "/video/day-night-960.webm",
-      type: 'video/webm; codecs="av01.0.04M.08"',
+      src: "/video/day-night-960-av1.mp4",
+      type: 'video/mp4; codecs="av01.0.05M.08"',
     },
     {
       src: "/video/day-night-960.mp4",
-      type: "video/mp4",
+      type: 'video/mp4; codecs="avc1.4D401F"',
     },
   ],
 } as const;
