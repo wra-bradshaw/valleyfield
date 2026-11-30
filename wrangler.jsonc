@@ -26,7 +26,7 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "SITE_URL": "https://valleyfield.will-bradshaw50.workers.dev",
+    "SITE_URL": "https://staging.valleyfieldnewnorfolk.com.au",
     "CONTACT_TO_EMAIL": "valleyfieldem@gmail.com",
     "CONTACT_FROM_EMAIL": "enquires@valleyfieldnewnorfolk.com.au"
   },
@@ -36,7 +36,4 @@
       "allowed_sender_addresses": ["enquires@valleyfieldnewnorfolk.com.au"]
     }
   ]
-  // Once the bradshaw.page zone is on Cloudflare, serve the site at
-  // valleyfield.bradshaw.page by adding:
-  // "routes": [{ "pattern": "valleyfield.bradshaw.page", "custom_domain": true }],
 }
