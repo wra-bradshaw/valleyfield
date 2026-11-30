@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
 import Container from "@/components/Container.astro";
 import Footer from "@/components/Footer.astro";
 import SiteBreadcrumb, {
@@ -7,7 +8,7 @@ import SiteBreadcrumb, {
 } from "@/components/SiteBreadcrumb.tsx";
 import SiteNav from "@/components/SiteNav.astro";
 import type { HexColor } from "@/lib/palette";
-import { HERO_SCROLL_THRESHOLD_PX, SITE, THEME_COLORS } from "@/lib/site";
+import { SITE, THEME_COLORS } from "@/lib/site";
 
 export interface Props {
   title?: string;
@@ -39,7 +40,10 @@ const heroBgClasses =
 <!doctype html>
 <html
   lang={SITE.locale}
+  transition:name="root"
+  transition:animate="none"
   data-hero-top={hasHero ? "" : undefined}
+  data-hero-theme-color={hasHero ? themeColor : undefined}
   style={heroBgStyle}
   class:list={[
     "motion-safe:scroll-smooth font-sans antialiased selection:bg-primary selection:text-primary-foreground",
@@ -60,6 +64,7 @@ const heroBgClasses =
 
     <Font cssVariable="--font-source-serif" preload={[{ style: "normal" }]} />
     <Font cssVariable="--font-valleyfield-star" preload />
+    <ClientRouter />
     <slot name="head" />
   </head>
 
@@ -103,29 +108,54 @@ const heroBgClasses =
       {!hideChrome && <Footer />}
     </div>
 
-    {hasHero && (
-      <script
-        is:inline
-        define:vars={{
-          heroThemeColor: themeColor,
-          pageBg: THEME_COLORS.background,
-          scrollThresholdPx: HERO_SCROLL_THRESHOLD_PX,
-        }}
-      >
-        (() => { const root = document.documentElement; const body =
-        document.body; const meta =
-        document.querySelector('meta[name="theme-color"]'); let atTop = true;
-        const sync = () => { const next = window.scrollY < scrollThresholdPx; if
-        (next === atTop) return; atTop = next; if (next) {
-        root.setAttribute("data-hero-top", "");
-        body.setAttribute("data-hero-top", ""); if (meta)
-        meta.setAttribute("content", heroThemeColor); } else {
-        root.removeAttribute("data-hero-top");
-        body.removeAttribute("data-hero-top"); if (meta)
-        meta.setAttribute("content", pageBg); } }; sync();
-        window.addEventListener("scroll", sync, { passive: true });
-        window.addEventListener("pageshow", sync); })();
-      </script>
-    )}
+    <script>
+    import { HERO_SCROLL_THRESHOLD_PX, THEME_COLORS } from "@/lib/site";
+
+    let controller: AbortController | null = null;
+
+    function teardownHeroSync() {
+      controller?.abort();
+      controller = null;
+    }
+
+    function setupHeroSync() {
+      teardownHeroSync();
+
+      const root = document.documentElement;
+      const heroThemeColor = root.dataset.heroThemeColor;
+      if (!heroThemeColor) return;
+
+      const body = document.body;
+      const meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"]',
+      );
+      let atTop: boolean | null = null;
+
+      const sync = () => {
+        const next = window.scrollY < HERO_SCROLL_THRESHOLD_PX;
+        if (next === atTop) return;
+        atTop = next;
+        if (next) {
+          root.setAttribute("data-hero-top", "");
+          body.setAttribute("data-hero-top", "");
+          meta?.setAttribute("content", heroThemeColor);
+        } else {
+          root.removeAttribute("data-hero-top");
+          body.removeAttribute("data-hero-top");
+          meta?.setAttribute("content", THEME_COLORS.background);
+        }
+      };
+
+      controller = new AbortController();
+      const { signal } = controller;
+
+      sync();
+      window.addEventListener("scroll", sync, { passive: true, signal });
+      window.addEventListener("pageshow", sync, { signal });
+    }
+
+    document.addEventListener("astro:before-swap", teardownHeroSync);
+    document.addEventListener("astro:page-load", setupHeroSync);
+    </script>
   </body>
 </html>

@@ -12,6 +12,10 @@ export default defineConfig({
     imageService: "compile",
   }),
   session: false,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
   integrations: [react()],
   redirects: {
     // Temporary redirects (302) for migrating from https://www.valleyfieldnewnorfolk.com.au

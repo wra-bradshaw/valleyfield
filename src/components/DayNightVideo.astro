@@ -42,27 +42,46 @@ const poster = posterProp ?? (await getDayNightPoster()).src;
 
 <script>
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let controller: AbortController | null = null;
 
-for (const video of document.querySelectorAll<HTMLVideoElement>(
-  "video[data-day-night-video]",
-)) {
-  const sync = () => {
-    if (reducedMotion.matches) {
-      video.pause();
-      return;
+function teardownDayNightVideos() {
+  controller?.abort();
+  controller = null;
+}
+
+function setupDayNightVideos() {
+  teardownDayNightVideos();
+
+  const videos = document.querySelectorAll<HTMLVideoElement>(
+    "video[data-day-night-video]",
+  );
+  if (videos.length === 0) return;
+
+  controller = new AbortController();
+  const { signal } = controller;
+
+  for (const video of videos) {
+    const sync = () => {
+      if (reducedMotion.matches) {
+        video.pause();
+        return;
+      }
+      video.play().catch(() => {});
+    };
+
+    const start = () => {
+      sync();
+      reducedMotion.addEventListener("change", sync, { signal });
+    };
+
+    if (document.readyState === "complete") {
+      start();
+    } else {
+      window.addEventListener("load", start, { once: true, signal });
     }
-    video.play().catch(() => {});
-  };
-
-  const start = () => {
-    sync();
-    reducedMotion.addEventListener("change", sync);
-  };
-
-  if (document.readyState === "complete") {
-    start();
-  } else {
-    window.addEventListener("load", start, { once: true });
   }
 }
+
+document.addEventListener("astro:before-swap", teardownDayNightVideos);
+document.addEventListener("astro:page-load", setupDayNightVideos);
 </script>
