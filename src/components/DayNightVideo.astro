@@ -17,18 +17,25 @@ const poster = posterProp ?? (await getDayNightPoster()).src;
     className,
   ]}
 >
+  <img
+    src={poster}
+    alt=""
+    width={DAY_NIGHT_VIDEO.width}
+    height={DAY_NIGHT_VIDEO.height}
+    decoding="async"
+    class="absolute inset-0 block h-full w-full object-cover"
+  >
   <video
     data-day-night-video
     muted
     loop
     playsinline
     webkit-playsinline
-    preload="metadata"
-    poster={poster}
+    preload="none"
     width={DAY_NIGHT_VIDEO.width}
     height={DAY_NIGHT_VIDEO.height}
     aria-label={DAY_NIGHT_VIDEO.label}
-    class="block h-full w-full object-cover"
+    class="relative block h-full w-full object-cover opacity-0 data-ready:opacity-100"
   >
     {DAY_NIGHT_VIDEO.sources.map((source) => (
       <source
@@ -61,11 +68,35 @@ function setupDayNightVideos() {
   const { signal } = controller;
 
   for (const video of videos) {
+    const reveal = () => {
+      if (!signal.aborted) {
+        video.dataset.ready = "";
+      }
+    };
+
+    const waitForFirstFrame = () => {
+      if (typeof video.requestVideoFrameCallback === "function") {
+        const handle = video.requestVideoFrameCallback(reveal);
+        signal.addEventListener(
+          "abort",
+          () => video.cancelVideoFrameCallback(handle),
+          { once: true },
+        );
+      } else {
+        (video as HTMLVideoElement).addEventListener("playing", reveal, {
+          once: true,
+          signal,
+        });
+      }
+    };
+
     const sync = () => {
       if (reducedMotion.matches) {
         video.pause();
+        delete video.dataset.ready;
         return;
       }
+      waitForFirstFrame();
       video.play().catch(() => {});
     };
 
